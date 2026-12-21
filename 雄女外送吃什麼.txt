@@ -1,0 +1,3353 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>雄女外送吃什麼？v6.0｜雙平台精準分區・我愛吃的互動轉盤</title>
+    <!-- 引入 Google Fonts: Noto Sans TC 與 Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <!-- 引入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        // 設定 Tailwind 深色模式為 class 控制，並定義暖珊瑚橘主色系
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Noto Sans TC"', 'Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#fff5f2',
+                            100: '#ffe6de',
+                            200: '#ffd0c2',
+                            300: '#ffae96',
+                            400: '#ff7d59',
+                            500: '#f95738',
+                            600: '#e03e1f',
+                            700: '#bc2e14',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* 自訂捲軸樣式，讓長列表區塊更精緻 */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(156, 163, 175, 0.45);
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(156, 163, 175, 0.75);
+        }
+        /* 轉盤指針跳動微動畫 */
+        @keyframes pointerBounce {
+            0%, 100% { transform: translateX(-50%) translateY(0); }
+            50% { transform: translateX(-50%) translateY(3px); }
+        }
+        .pointer-active {
+            animation: pointerBounce 0.14s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body class="bg-orange-50/50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 min-h-screen transition-colors duration-300 font-sans selection:bg-brand-200 dark:selection:bg-brand-700 overflow-x-hidden">
+
+    <!-- 慶祝用紙花特效畫布 (全螢幕覆蓋，不阻擋點擊) -->
+    <canvas id="confettiCanvas" class="fixed inset-0 pointer-events-none z-50 w-full h-full"></canvas>
+
+    <!-- 頂部導覽列 -->
+    <header class="sticky top-0 z-30 backdrop-blur-md bg-white/85 dark:bg-slate-900/85 border-b border-orange-100 dark:border-slate-800 transition-colors">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
+                <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-brand-400 to-brand-600 flex items-center justify-center text-white text-xl shadow-md shadow-brand-500/20 shrink-0">
+                    🛵
+                </div>
+                <div class="min-w-0">
+                    <h1 class="text-base sm:text-xl font-black tracking-tight text-slate-900 dark:text-white leading-tight truncate">
+                        雄女外送吃什麼？<span class="text-xs font-bold px-1.5 py-0.5 ml-1 rounded-md bg-brand-100 dark:bg-brand-500/20 text-brand-600 dark:text-brand-300 align-middle">v6.0</span>
+                    </h1>
+                    <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 font-medium truncate">
+                        大方向品項・Uber/foodpanda 精準店家・我愛吃的
+                    </p>
+                </div>
+            </div>
+
+            <!-- 右側功能列：個人檔案 + 深淺色模式 -->
+            <div class="flex items-center gap-2 shrink-0">
+                <button id="profileBtn" type="button"
+                    class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-brand-50 hover:bg-brand-100 dark:bg-brand-500/15 dark:hover:bg-brand-500/25 text-brand-700 dark:text-brand-300 text-xs sm:text-sm font-bold transition-all active:scale-95">
+                    <span>👩‍🎓</span>
+                    <span id="profileNameBadge" class="max-w-[72px] sm:max-w-[110px] truncate">雄女同學</span>
+                    <span id="profileFavMiniCount" class="hidden sm:inline-flex items-center px-1.5 py-0.5 rounded-full bg-rose-500 text-white text-[10px]">❤️0</span>
+                </button>
+                <button id="themeToggle" type="button" aria-label="切換深色或淺色模式"
+                    class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs sm:text-sm font-bold transition-all active:scale-95">
+                    <span id="themeIcon">🌙</span>
+                    <span id="themeText" class="hidden sm:inline">深色模式</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主要內容區 -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 py-5 sm:py-7">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+            <!-- 左欄：主模式切換 + 子分區切換 + 條件篩選 + 互動轉盤 (佔 7 欄) -->
+            <section class="lg:col-span-7 flex flex-col gap-5">
+
+                <!-- 1. 三大主模式切換列：午餐 / 手搖飲 / 我愛吃的 -->
+                <div class="grid grid-cols-3 gap-2 p-1.5 bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-orange-100/80 dark:border-slate-800">
+                    <button id="modeLunchBtn" type="button"
+                        class="py-3 px-2 sm:px-4 rounded-xl text-xs sm:text-sm font-black transition-all flex items-center justify-center gap-1.5 active:scale-95">
+                        <span>🍱</span>
+                        <span>午餐外送</span>
+                    </button>
+                    <button id="modeDrinkBtn" type="button"
+                        class="py-3 px-2 sm:px-4 rounded-xl text-xs sm:text-sm font-black transition-all flex items-center justify-center gap-1.5 active:scale-95">
+                        <span>🧋</span>
+                        <span>手搖飲</span>
+                    </button>
+                    <button id="modeFavBtn" type="button"
+                        class="py-3 px-2 sm:px-4 rounded-xl text-xs sm:text-sm font-black transition-all flex items-center justify-center gap-1.5 active:scale-95">
+                        <span>❤️</span>
+                        <span>我愛吃的</span>
+                        <span id="favModeCount" class="px-1.5 py-0.5 text-[10px] rounded-full bg-rose-500 text-white leading-none">0</span>
+                    </button>
+                </div>
+
+                <!-- 2. 子分區切換列：大方向（純品項） vs 精準店家（同步 Uber / foodpanda） -->
+                <div id="subModeBar" class="grid grid-cols-2 gap-2 p-1.5 bg-orange-100/50 dark:bg-slate-900/80 rounded-2xl border border-orange-200/60 dark:border-slate-800">
+                    <button id="subBroadBtn" type="button"
+                        class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-1.5 active:scale-95">
+                        <span>🧭</span>
+                        <span id="subBroadLabel">大方向（純品項）</span>
+                    </button>
+                    <button id="subExactBtn" type="button"
+                        class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-1.5 active:scale-95">
+                        <span>📍</span>
+                        <span id="subExactLabel">精準店家（雙平台）</span>
+                    </button>
+                </div>
+
+                <!-- 3. 條件篩選卡片 -->
+                <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-6 shadow-sm border border-orange-100/80 dark:border-slate-800 transition-colors">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                        <h2 id="filterSectionTitle" class="text-sm sm:text-base font-bold flex items-center gap-2 text-slate-800 dark:text-slate-100">
+                            <span>🎯</span> 今日狀態與條件篩選
+                        </h2>
+                        <span id="activeCountBadge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-brand-50 dark:bg-brand-500/15 text-brand-600 dark:text-brand-300">
+                            符合條件：0 項
+                        </span>
+                    </div>
+
+                    <!-- 外送平台篩選器（僅於「精準店家」區顯示） -->
+                    <div id="platformFilterBox" class="hidden mb-4 p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70 space-y-2.5">
+                        <div class="flex items-center justify-between gap-2 flex-wrap">
+                            <p class="text-xs font-bold text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
+                                <span>🛵</span> 選擇外送平台（雄女周邊直連同步）
+                            </p>
+                            <label class="inline-flex items-center gap-1.5 text-[11px] font-bold text-amber-700 dark:text-amber-300 cursor-pointer">
+                                <input type="checkbox" id="onlyRecommendedToggle" class="rounded accent-amber-500 w-3.5 h-3.5">
+                                只看同學推薦店家
+                            </label>
+                        </div>
+                        <div id="platformFilters" class="flex flex-wrap gap-2">
+                            <!-- 由 JS 動態生成：全部平台 / Uber Eats / foodpanda / 雙平台皆有 -->
+                        </div>
+                        <p class="text-[11px] text-slate-500 dark:text-slate-400">
+                            💡 同學發布的新推薦會自動同步到「精準店家」區；直連店家按鈕會直接開啟對應外送頁面。
+                        </p>
+                    </div>
+
+                    <!-- 「我愛吃的」專屬子分類篩選 -->
+                    <div id="favFilterSection" class="hidden space-y-3">
+                        <p class="text-xs font-semibold text-slate-500 dark:text-slate-400">❤️ 挑選想轉哪一組「我愛吃的」清單</p>
+                        <div id="favScopeFilters" class="flex flex-wrap gap-2">
+                            <!-- 由 JS 動態生成 -->
+                        </div>
+                        <div class="p-3 rounded-2xl bg-rose-50/70 dark:bg-rose-500/10 border border-rose-200/70 dark:border-rose-500/20 text-xs text-rose-700 dark:text-rose-300">
+                            點選任何品項、精準店家或同學推薦卡片上的 <strong>❤️</strong>，就會自動收進你的專屬「我愛吃的」轉盤！
+                        </div>
+                    </div>
+
+                    <!-- 午餐篩選區 -->
+                    <div id="lunchFilterSection">
+                        <!-- 今天的飢餓度 -->
+                        <div class="mb-4">
+                            <p class="text-xs font-semibold text-slate-500 dark:text-slate-400 mb-2">🍽️ 今天的飢餓度</p>
+                            <div id="hungerFilters" class="flex flex-wrap gap-2"></div>
+                        </div>
+
+                        <!-- 今天特別想吃什麼 -->
+                        <div class="mb-4">
+                            <p class="text-xs font-semibold text-slate-500 dark:text-slate-400 mb-2">✨ 今天特別想吃...</p>
+                            <div id="cravingFilters" class="flex flex-wrap gap-2"></div>
+                        </div>
+
+                        <!-- 餐點類型 -->
+                        <div class="mb-4">
+                            <p class="text-xs font-semibold text-slate-500 dark:text-slate-400 mb-2">餐點類型</p>
+                            <div id="categoryFilters" class="flex flex-wrap gap-2"></div>
+                        </div>
+
+                        <!-- 預算範圍 -->
+                        <div class="mb-4">
+                            <p class="text-xs font-semibold text-slate-500 dark:text-slate-400 mb-2">預算範圍</p>
+                            <div id="budgetFilters" class="flex flex-wrap gap-2"></div>
+                        </div>
+
+                        <!-- 忌口排除（自動記憶個人喜好） -->
+                        <div class="pt-3 border-t border-slate-100 dark:border-slate-800">
+                            <p class="text-xs font-semibold text-slate-500 dark:text-slate-400 mb-2">🚫 我的忌口（自動記憶並即時過濾轉盤）</p>
+                            <div id="dislikeFilters" class="flex flex-wrap gap-2 mb-3"></div>
+                            <form id="customDislikeForm" class="flex gap-2">
+                                <input type="text" id="customDislikeInput" placeholder="新增拒吃關鍵字（例：鴨肉、芋頭、香菜）" maxlength="10"
+                                    class="flex-1 min-w-0 px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-brand-400">
+                                <button type="submit"
+                                    class="px-3.5 py-1.5 rounded-xl bg-rose-500 hover:bg-rose-600 text-white text-xs font-bold transition-all active:scale-95 shrink-0">
+                                    ＋ 拒吃
+                                </button>
+                            </form>
+                            <div id="customDislikeTags" class="flex flex-wrap gap-1.5 mt-2"></div>
+                        </div>
+                    </div>
+
+                    <!-- 手搖飲篩選區 -->
+                    <div id="drinkFilterSection" class="hidden space-y-4">
+                        <div>
+                            <p class="text-xs font-semibold text-slate-500 dark:text-slate-400 mb-2">🧋 今天想喝什麼風味？</p>
+                            <div id="drinkStyleFilters" class="flex flex-wrap gap-2"></div>
+                        </div>
+                        <div>
+                            <p class="text-xs font-semibold text-slate-500 dark:text-slate-400 mb-2">💰 單杯預算參考</p>
+                            <div id="drinkBudgetFilters" class="flex flex-wrap gap-2"></div>
+                        </div>
+                        <div class="p-3 rounded-2xl bg-amber-50/80 dark:bg-amber-500/10 border border-amber-200/70 dark:border-amber-500/25 flex items-center justify-between gap-2">
+                            <div class="text-xs text-amber-800 dark:text-amber-300">
+                                <p class="font-bold">✨ 飲料店出季節限定新品了嗎？</p>
+                                <p class="text-[11px] opacity-80">更新後會同步顯示於「手搖精準店家」區！</p>
+                            </div>
+                            <button id="openNewArrivalQuickBtn" type="button"
+                                class="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold shrink-0 transition-all active:scale-95">
+                                ＋ 更新新品
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 4. 互動轉盤主卡片 -->
+                <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-8 shadow-sm border border-orange-100/80 dark:border-slate-800 flex flex-col items-center transition-colors">
+                    <div id="wheelWrapper" class="relative w-full max-w-[350px] sm:max-w-[400px] aspect-square flex items-center justify-center mb-5">
+                        <!-- 頂部固定指針 -->
+                        <div id="wheelPointer" class="absolute -top-2 left-1/2 -translate-x-1/2 z-20 drop-shadow-md">
+                            <svg width="34" height="38" viewBox="0 0 34 38" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path id="pointerShape" d="M17 36L3 8C1.5 5 3.6 1 7 1H27C30.4 1 32.5 5 31 8L17 36Z" fill="#f95738" stroke="#ffffff" stroke-width="2.5"/>
+                                <circle cx="17" cy="11" r="3.5" fill="#ffffff"/>
+                            </svg>
+                        </div>
+
+                        <!-- 轉盤畫布 -->
+                        <canvas id="wheelCanvas" class="w-full h-full block rounded-full shadow-lg"></canvas>
+
+                        <!-- 無符合選項時的空狀態提示 -->
+                        <div id="emptyWheelState" class="hidden absolute inset-0 rounded-full bg-slate-100/95 dark:bg-slate-800/95 flex flex-col items-center justify-center p-6 text-center border-4 border-dashed border-slate-300 dark:border-slate-700">
+                            <span class="text-4xl mb-2">🥺</span>
+                            <p id="emptyWheelTitle" class="font-bold text-slate-700 dark:text-slate-200 text-sm sm:text-base">目前沒有符合條件的選項</p>
+                            <p id="emptyWheelDesc" class="text-xs text-slate-500 dark:text-slate-400 mt-1">試試放寬篩選條件、切換平台，或先加幾個 ❤️ 愛吃清單</p>
+                        </div>
+                    </div>
+
+                    <!-- 旋轉抽籤按鈕 -->
+                    <button id="spinBtn" type="button"
+                        class="w-full max-w-xs py-4 px-6 rounded-2xl bg-gradient-to-r from-brand-500 to-orange-500 hover:from-brand-600 hover:to-orange-600 disabled:from-slate-300 disabled:to-slate-300 dark:disabled:from-slate-700 dark:disabled:to-slate-700 text-white font-black text-base sm:text-lg shadow-lg shadow-brand-500/30 disabled:shadow-none transition-all active:scale-95 flex items-center justify-center gap-2 cursor-pointer disabled:cursor-not-allowed">
+                        <span>🎲</span>
+                        <span id="spinBtnText">幫我決定午餐大方向！</span>
+                    </button>
+                </div>
+
+                <!-- 5. 近期抽籤紀錄卡片 -->
+                <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-6 shadow-sm border border-orange-100/80 dark:border-slate-800 transition-colors">
+                    <div class="flex items-center justify-between mb-3">
+                        <h2 class="text-base font-bold flex items-center gap-2 text-slate-800 dark:text-slate-100">
+                            <span>🕒</span> 最近抽到的結果
+                        </h2>
+                        <button id="clearHistoryBtn" type="button"
+                            class="text-xs font-medium px-2.5 py-1 rounded-lg text-slate-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-500/15 transition-colors">
+                            清除紀錄
+                        </button>
+                    </div>
+                    <ul id="historyList" class="space-y-2"></ul>
+                </div>
+            </section>
+
+            <!-- 右欄：目前名單 / 我愛吃的管理 & 同學推薦區（直接同步到精準店家）(佔 5 欄) -->
+            <section class="lg:col-span-5 flex flex-col gap-5">
+                <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-6 shadow-sm border border-orange-100/80 dark:border-slate-800 transition-colors">
+
+                    <!-- 右欄三分頁：目前清單 | 同學午餐推薦(精準) | 同學手搖推薦(精準) -->
+                    <div class="grid grid-cols-3 gap-1.5 p-1.5 rounded-2xl bg-slate-100 dark:bg-slate-800 mb-5">
+                        <button id="tabMyList" type="button"
+                            class="py-2 px-2 rounded-xl text-xs font-bold transition-all bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm">
+                            📝 清單管理
+                        </button>
+                        <button id="tabRecLunch" type="button"
+                            class="py-2 px-1.5 rounded-xl text-xs font-bold transition-all text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 flex items-center justify-center gap-1">
+                            <span>🍱 午餐推薦</span>
+                            <span id="recLunchCountBadge" class="px-1.5 py-0.5 text-[10px] rounded-full bg-brand-500 text-white leading-none">0</span>
+                        </button>
+                        <button id="tabRecDrink" type="button"
+                            class="py-2 px-1.5 rounded-xl text-xs font-bold transition-all text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 flex items-center justify-center gap-1">
+                            <span>🧋 手搖推薦</span>
+                            <span id="recDrinkCountBadge" class="px-1.5 py-0.5 text-[10px] rounded-full bg-amber-500 text-white leading-none">0</span>
+                        </button>
+                    </div>
+
+                    <!-- 分頁 1：目前清單管理（依主模式與子分區動態顯示） -->
+                    <div id="myListPanel">
+                        <div class="flex items-center justify-between gap-2 mb-3 flex-wrap">
+                            <div>
+                                <h2 id="myListHeading" class="text-sm font-bold text-slate-800 dark:text-slate-100">午餐大方向（純品項・無店名）</h2>
+                                <p id="myListSubheading" class="text-[11px] text-slate-400 dark:text-slate-500">已移除「雞排+手搖」等跨店組合品項</p>
+                            </div>
+                            <div class="flex items-center gap-1.5">
+                                <button id="openNewArrivalBtn" type="button"
+                                    class="text-xs font-bold px-2.5 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 transition-colors">
+                                    ✨ 發布新品
+                                </button>
+                                <button id="resetDefaultBtn" type="button"
+                                    class="text-xs font-medium px-2.5 py-1.5 rounded-lg text-slate-500 hover:text-brand-600 hover:bg-brand-50 dark:text-slate-400 dark:hover:text-brand-400 dark:hover:bg-slate-800 transition-colors">
+                                    恢復預設
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- 全校新品快訊提示條 -->
+                        <div id="liveUpdatesBanner" class="hidden mb-4 p-3 rounded-2xl bg-emerald-50/80 dark:bg-emerald-500/10 border border-emerald-200/70 dark:border-emerald-500/25 text-xs text-emerald-800 dark:text-emerald-300">
+                            <span id="liveUpdatesText" class="font-medium">🆕 已同步最新上架新品！</span>
+                        </div>
+
+                        <!-- 搜尋目前清單 -->
+                        <div class="mb-3">
+                            <input type="text" id="listSearchInput" placeholder="🔍 搜尋店名、品項或地址關鍵字..."
+                                class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-brand-400">
+                        </div>
+
+                        <!-- 表單 A：新增自訂午餐品項（大方向）或精準店家 -->
+                        <form id="addFoodForm" class="bg-orange-50/70 dark:bg-slate-800/60 p-4 rounded-2xl mb-4 border border-orange-100 dark:border-slate-700/60 space-y-2.5">
+                            <p id="addFoodFormTitle" class="text-xs font-bold text-slate-700 dark:text-slate-200">＋ 新增午餐大方向（請填單一品項，不含店名）</p>
+                            <input type="text" id="foodNameInput" placeholder="例如：香菇雞肉粥（勿填跨店組合）" maxlength="22" required
+                                class="w-full px-3.5 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-brand-400">
+
+                            <!-- 精準店家額外欄位（僅於「午餐精準店家」顯示） -->
+                            <div id="exactLunchExtraFields" class="hidden space-y-2">
+                                <input type="text" id="foodAreaInput" placeholder="分店／區域備註（例：前金五福店・近雄女）" maxlength="24"
+                                    class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none focus:ring-2 focus:ring-brand-400">
+                                <div class="flex flex-wrap items-center gap-3 text-xs text-slate-600 dark:text-slate-300">
+                                    <span class="font-bold">支援平台：</span>
+                                    <label class="inline-flex items-center gap-1 cursor-pointer"><input type="checkbox" id="foodHasUber" checked class="accent-emerald-500 rounded">🟢 Uber Eats</label>
+                                    <label class="inline-flex items-center gap-1 cursor-pointer"><input type="checkbox" id="foodHasPanda" checked class="accent-pink-500 rounded">🐼 foodpanda</label>
+                                </div>
+                                <input type="url" id="foodUberUrlInput" placeholder="Uber Eats 店家連結（選填，https://...）"
+                                    class="w-full px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-400">
+                                <input type="url" id="foodPandaUrlInput" placeholder="foodpanda 店家連結（選填，https://...）"
+                                    class="w-full px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none focus:ring-2 focus:ring-pink-400">
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-2">
+                                <select id="foodCategoryInput" aria-label="選擇餐點類型"
+                                    class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-brand-400">
+                                    <option value="便當/飯食">🍱 便當/飯食</option>
+                                    <option value="麵食">🍜 麵食</option>
+                                    <option value="異國/丼飯">🍛 異國/丼飯</option>
+                                    <option value="速食/炸物">🍔 速食/炸物</option>
+                                    <option value="輕食/早午餐">🥪 輕食/早午餐</option>
+                                    <option value="點心/甜湯">🍧 點心/甜湯</option>
+                                </select>
+                                <select id="foodBudgetInput" aria-label="選擇預算範圍"
+                                    class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-brand-400">
+                                    <option value="$ 銅板平價 (100以下)">$ 銅板平價 (100以下)</option>
+                                    <option value="$$ 學生日常 (100-180)">$$ 學生日常 (100-180)</option>
+                                    <option value="$$$ 犒賞自己 (180以上)">$$$ 犒賞自己 (180以上)</option>
+                                </select>
+                            </div>
+                            <div class="grid grid-cols-2 gap-2">
+                                <select id="foodHungerInput" aria-label="選擇適合飢餓度"
+                                    class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none focus:ring-2 focus:ring-brand-400">
+                                    <option value="normal">🍱 正常食量</option>
+                                    <option value="light">😋 稍微嘴饞(輕食)</option>
+                                    <option value="heavy">🔥 餓爆想吃飽</option>
+                                </select>
+                                <select id="foodCravingInput" aria-label="選擇特別想吃特色"
+                                    class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none focus:ring-2 focus:ring-brand-400">
+                                    <option value="">✨ 一般風味</option>
+                                    <option value="soup">🥣 有湯暖胃</option>
+                                    <option value="healthy">🥗 健康清爽</option>
+                                    <option value="cold">❄️ 清爽/涼的</option>
+                                    <option value="comfort">🧀 罪惡療癒</option>
+                                </select>
+                            </div>
+                            <div class="flex flex-wrap gap-2 text-xs text-slate-600 dark:text-slate-300" id="addFoodTags">
+                                <label class="inline-flex items-center gap-1 cursor-pointer"><input type="checkbox" value="spicy" class="rounded accent-brand-500">辣味</label>
+                                <label class="inline-flex items-center gap-1 cursor-pointer"><input type="checkbox" value="curry" class="rounded accent-brand-500">咖哩</label>
+                                <label class="inline-flex items-center gap-1 cursor-pointer"><input type="checkbox" value="beef" class="rounded accent-brand-500">含牛</label>
+                                <label class="inline-flex items-center gap-1 cursor-pointer"><input type="checkbox" value="seafood" class="rounded accent-brand-500">海鮮</label>
+                                <label class="inline-flex items-center gap-1 cursor-pointer"><input type="checkbox" value="fried" class="rounded accent-brand-500">炸物</label>
+                                <label class="inline-flex items-center gap-1 cursor-pointer"><input type="checkbox" value="strong" class="rounded accent-brand-500">重口味</label>
+                            </div>
+                            <button type="submit"
+                                class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-brand-500 dark:hover:bg-brand-600 text-white text-sm font-bold transition-all active:scale-95">
+                                加入轉盤名單
+                            </button>
+                        </form>
+
+                        <!-- 表單 B：新增自訂手搖品項（大方向）或手搖精準店家 -->
+                        <form id="addDrinkForm" class="hidden bg-amber-50/70 dark:bg-slate-800/60 p-4 rounded-2xl mb-4 border border-amber-200/70 dark:border-slate-700/60 space-y-2.5">
+                            <p id="addDrinkFormTitle" class="text-xs font-bold text-amber-800 dark:text-amber-300">＋ 新增手搖大方向（純飲品品項，不含店名）</p>
+                            <input type="text" id="drinkNameInput" placeholder="例如：黑糖珍珠鮮奶" maxlength="20" required
+                                class="w-full px-3.5 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400">
+
+                            <!-- 手搖精準店家額外欄位 -->
+                            <div id="exactDrinkExtraFields" class="hidden space-y-2">
+                                <input type="text" id="drinkAreaInput" placeholder="分店／區域備註（例：鹽埕五福四路店）" maxlength="24"
+                                    class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none focus:ring-2 focus:ring-amber-400">
+                                <input type="text" id="drinkHotInput" placeholder="熱門必點飲品（頓號隔開，例：柚香覺醒、牧場奶茶）" maxlength="45"
+                                    class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none focus:ring-2 focus:ring-amber-400">
+                                <input type="text" id="drinkNewInput" placeholder="最新季節新品（選填）" maxlength="28"
+                                    class="w-full px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-400">
+                                <div class="flex flex-wrap items-center gap-3 text-xs text-slate-600 dark:text-slate-300">
+                                    <span class="font-bold">支援平台：</span>
+                                    <label class="inline-flex items-center gap-1 cursor-pointer"><input type="checkbox" id="drinkHasUber" checked class="accent-emerald-500 rounded">🟢 Uber Eats</label>
+                                    <label class="inline-flex items-center gap-1 cursor-pointer"><input type="checkbox" id="drinkHasPanda" checked class="accent-pink-500 rounded">🐼 foodpanda</label>
+                                </div>
+                                <input type="url" id="drinkUberUrlInput" placeholder="Uber Eats 店家連結（選填）"
+                                    class="w-full px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-400">
+                                <input type="url" id="drinkPandaUrlInput" placeholder="foodpanda 店家連結（選填）"
+                                    class="w-full px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none focus:ring-2 focus:ring-pink-400">
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-2">
+                                <select id="drinkStyleInput" aria-label="選擇主打風味"
+                                    class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none focus:ring-2 focus:ring-amber-400">
+                                    <option value="tea">🍵 純茶控</option>
+                                    <option value="milk">🥛 鮮奶/奶茶</option>
+                                    <option value="fruit">🍊 果茶清爽</option>
+                                    <option value="chewy">🧋 咀嚼系料多</option>
+                                </select>
+                                <select id="drinkBudgetInput" aria-label="選擇飲料預算"
+                                    class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none focus:ring-2 focus:ring-amber-400">
+                                    <option value="$ 50元以下">$ 50元以下</option>
+                                    <option value="$$ 50-75元">$$ 50-75元</option>
+                                    <option value="$$$ 75元以上">$$$ 75元以上</option>
+                                </select>
+                            </div>
+                            <button type="submit"
+                                class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-sm font-bold transition-all active:scale-95">
+                                加入手搖轉盤名單
+                            </button>
+                        </form>
+
+                        <!-- 我愛吃的模式提示卡（僅在「我愛吃的」模式顯示） -->
+                        <div id="favManageHint" class="hidden mb-4 p-3.5 rounded-2xl bg-rose-50/80 dark:bg-rose-500/10 border border-rose-200/70 dark:border-rose-500/20 text-xs text-rose-800 dark:text-rose-200">
+                            <p class="font-bold mb-1">❤️ 這裡是你專屬的「我愛吃的」系列！</p>
+                            <p class="opacity-90">點擊卡片上的「❤️」即可取消收藏，也可以直接開啟外送連結下單。</p>
+                        </div>
+
+                        <!-- 列表數量與提示 -->
+                        <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 mb-2.5 px-1">
+                            <span id="totalListCount">共 0 項</span>
+                            <span>點 ❤️ 收進我愛吃的</span>
+                        </div>
+
+                        <!-- 餐點／店家列表容器 -->
+                        <div id="foodListContainer" class="space-y-2.5 max-h-[540px] overflow-y-auto pr-1"></div>
+                    </div>
+
+                    <!-- 分頁 2 & 3：同學推薦牆（直接同步到精準店家，並記憶於個人檔案） -->
+                    <div id="recommendPanel" class="hidden">
+                        <form id="recommendForm" class="bg-amber-50/70 dark:bg-slate-800/60 p-4 rounded-2xl mb-4 border border-amber-200/70 dark:border-slate-700/60 space-y-2.5">
+                            <p id="recFormTitle" class="text-xs font-bold text-amber-800 dark:text-amber-300">🍱 推薦精準午餐店家（自動同步至精準店家區）</p>
+                            <input type="text" id="recNameInput" placeholder="請輸入精準店名（例：一品鴨莊 鹽埕店）" maxlength="24" required
+                                class="w-full px-3.5 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400">
+                            <div class="grid grid-cols-2 gap-2">
+                                <select id="recCategoryInput" aria-label="推薦餐點類型"
+                                    class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-amber-400"></select>
+                                <select id="recBudgetInput" aria-label="推薦預算範圍"
+                                    class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-amber-400"></select>
+                            </div>
+                            <select id="recPlatformInput" aria-label="外送平台"
+                                class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-amber-400">
+                                <option value="both">✨ Uber Eats + foodpanda 雙平台皆有</option>
+                                <option value="uber">🟢 Uber Eats</option>
+                                <option value="panda">🐼 foodpanda</option>
+                            </select>
+                            <input type="url" id="recUrlInput" placeholder="貼上店家外送連結（選填，https://...）"
+                                class="w-full px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none focus:ring-2 focus:ring-amber-400">
+                            <input type="text" id="recNoteInput" placeholder="推薦必點與理由（例：脆皮燒腩飯超讚！）" maxlength="48" required
+                                class="w-full px-3.5 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-amber-400">
+                            <button type="submit"
+                                class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-sm font-bold transition-all active:scale-95 shadow-sm shadow-amber-500/20">
+                                🚀 發布至精準店家區（並記在我的檔案）
+                            </button>
+                        </form>
+
+                        <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 mb-2.5 px-1">
+                            <span id="recListSubtitle">已同步至「精準店家」區</span>
+                            <span>可 ❤️ 收藏或按讚</span>
+                        </div>
+
+                        <div id="recListContainer" class="space-y-3 max-h-[460px] overflow-y-auto pr-1"></div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- 頁尾 -->
+    <footer class="max-w-7xl mx-auto px-4 py-6 text-center text-xs text-slate-400 dark:text-slate-500">
+        <p>雄女外送吃什麼？v6.0 ｜ 大方向純品項 × Uber Eats / foodpanda 精準店家直連 × 我愛吃的專屬轉盤</p>
+        <p class="mt-1 opacity-75">註：精準店家連結依高雄前金／鹽埕／自強／新崛江商圈外送資訊整理，實際營業與外送範圍以各平台即時顯示為準。</p>
+    </footer>
+
+    <!-- 個人檔案彈窗（含：我推薦過的精準店家 & 我愛吃的統計） -->
+    <div id="profileModal" class="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+        <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-md w-full max-h-[90vh] overflow-y-auto p-6 shadow-2xl border border-orange-100 dark:border-slate-700">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-black text-slate-900 dark:text-white flex items-center gap-2">
+                    <span>👩‍🎓</span> 我的雄女點餐檔案
+                </h3>
+                <button id="closeProfileModalBtn" type="button" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-lg px-2 py-1">✕</button>
+            </div>
+
+            <!-- 個人數據小卡 -->
+            <div class="grid grid-cols-3 gap-2 mb-4 text-center">
+                <div class="p-2.5 rounded-2xl bg-rose-50 dark:bg-rose-500/10 border border-rose-100 dark:border-rose-500/20">
+                    <p id="statFavCount" class="text-lg font-black text-rose-600 dark:text-rose-300">0</p>
+                    <p class="text-[11px] font-bold text-slate-500 dark:text-slate-400">❤️ 我愛吃的</p>
+                </div>
+                <div class="p-2.5 rounded-2xl bg-amber-50 dark:bg-amber-500/10 border border-amber-100 dark:border-amber-500/20">
+                    <p id="statMyRecCount" class="text-lg font-black text-amber-600 dark:text-amber-300">0</p>
+                    <p class="text-[11px] font-bold text-slate-500 dark:text-slate-400">🌟 我推薦過</p>
+                </div>
+                <div class="p-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 border border-slate-200/70 dark:border-slate-700">
+                    <p id="statDislikeCount" class="text-lg font-black text-slate-700 dark:text-slate-200">0</p>
+                    <p class="text-[11px] font-bold text-slate-500 dark:text-slate-400">🚫 忌口項目</p>
+                </div>
+            </div>
+
+            <!-- 暱稱表單 -->
+            <form id="profileForm" class="space-y-3 mb-5">
+                <div>
+                    <label for="nicknameInput" class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">我的暱稱 / 班級</label>
+                    <input type="text" id="nicknameInput" placeholder="例如：高二3班 小美" maxlength="16" required
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-brand-400">
+                </div>
+                <button type="submit"
+                    class="w-full py-2.5 rounded-xl bg-brand-500 hover:bg-brand-600 text-white text-sm font-bold shadow-md shadow-brand-500/20 transition-all active:scale-95">
+                    💾 儲存我的檔案
+                </button>
+            </form>
+
+            <!-- 🌟 我推薦過的精準店家紀錄（記憶個人推薦歷史） -->
+            <div class="mb-5">
+                <div class="flex items-center justify-between mb-2">
+                    <h4 class="text-xs font-black text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
+                        <span>🌟</span> 我推薦過的精準店家紀錄
+                    </h4>
+                    <span class="text-[10px] text-slate-400">自動永久記憶</span>
+                </div>
+                <div id="profileMyRecsList" class="space-y-2 max-h-48 overflow-y-auto pr-1">
+                    <!-- 由 JS 動態渲染 -->
+                </div>
+            </div>
+
+            <!-- 同步資訊 -->
+            <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70 text-xs space-y-1.5">
+                <div class="flex items-center justify-between">
+                    <span class="text-slate-500 dark:text-slate-400 font-medium">同步狀態</span>
+                    <span id="syncStatusText" class="font-bold text-emerald-600 dark:text-emerald-400">本機自動記憶模式</span>
+                </div>
+                <div>
+                    <span class="text-slate-500 dark:text-slate-400 block mb-0.5">專屬識別 ID</span>
+                    <div class="flex items-center gap-1.5">
+                        <code id="userIdDisplay" class="flex-1 text-[11px] bg-white dark:bg-slate-900 px-2 py-1 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 break-all">載入中...</code>
+                        <button id="copyUserIdBtn" type="button" class="px-2 py-1 rounded-lg bg-slate-200 hover:bg-slate-300 dark:bg-slate-700 dark:hover:bg-slate-600 text-[11px] font-bold shrink-0">複製</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 抽籤結果彈窗 (Result Modal) -->
+    <div id="resultModal" class="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm transition-opacity">
+        <div id="resultModalCard" class="bg-white dark:bg-slate-900 rounded-3xl max-w-sm w-full p-6 sm:p-7 text-center shadow-2xl border border-orange-100 dark:border-slate-700 transform transition-all scale-95 opacity-0">
+            <div id="modalEmojiBox" class="w-16 h-16 mx-auto mb-3 rounded-2xl bg-brand-50 dark:bg-brand-500/20 flex items-center justify-center text-4xl">
+                🛵
+            </div>
+            <p id="modalSubtitle" class="text-xs font-bold text-brand-500 mb-1">今天外送就訂這個！</p>
+            <h3 id="modalFoodName" class="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white mb-2 leading-tight">
+                鹽埕鴨肉意麵
+            </h3>
+            <p id="modalAreaText" class="hidden text-xs font-medium text-slate-500 dark:text-slate-400 mb-3"></p>
+            <div id="modalFoodTags" class="flex flex-wrap items-center justify-center gap-1.5 mb-3"></div>
+
+            <!-- 加入「我愛吃的」快捷鈕 -->
+            <button id="modalFavBtn" type="button"
+                class="mb-4 inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full border text-xs font-bold transition-all active:scale-95">
+                <span>🤍</span>
+                <span>加入我愛吃的</span>
+            </button>
+
+            <!-- 手搖飲專屬：熱門必點飲品與最新新品區 -->
+            <div id="modalDrinkDetails" class="hidden mb-4 p-3.5 rounded-2xl bg-amber-50/80 dark:bg-slate-800/80 border border-amber-200/70 dark:border-slate-700 text-left space-y-2">
+                <div>
+                    <p class="text-[11px] font-bold text-amber-700 dark:text-amber-300 mb-1.5">🔥 熱門必點推薦飲品</p>
+                    <div id="modalHotDrinksList" class="flex flex-wrap gap-1.5"></div>
+                </div>
+                <div id="modalNewArrivalBox" class="hidden pt-2 border-t border-amber-200/60 dark:border-slate-700">
+                    <p class="text-[11px] font-bold text-emerald-600 dark:text-emerald-400">✨ 最新上市 / 季節新品</p>
+                    <p id="modalNewArrivalText" class="text-xs font-bold text-slate-700 dark:text-slate-200 mt-0.5"></p>
+                </div>
+            </div>
+
+            <!-- 外送平台直連／搜尋按鈕（動態依精準店家或大方向顯示） -->
+            <div id="modalPlatformButtons" class="grid grid-cols-2 gap-2 mb-2.5"></div>
+
+            <!-- 班群一鍵揪團湊免運按鈕 -->
+            <button id="copyInviteBtn" type="button"
+                class="w-full mb-3 py-2.5 px-4 rounded-xl bg-amber-50 hover:bg-amber-100 dark:bg-amber-500/15 dark:hover:bg-amber-500/25 text-amber-700 dark:text-amber-300 font-bold text-xs sm:text-sm transition-all active:scale-95 flex items-center justify-center gap-1.5 border border-amber-200/70 dark:border-amber-500/30">
+                <span>📋</span>
+                <span>複製班群揪團文案（附連結！）</span>
+            </button>
+
+            <div class="flex gap-2.5">
+                <button id="modalSpinAgainBtn" type="button"
+                    class="flex-1 py-3 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold text-sm transition-all active:scale-95">
+                    🔄 再抽一次
+                </button>
+                <button id="modalCloseBtn" type="button"
+                    class="flex-1 py-3 px-4 rounded-xl bg-brand-500 hover:bg-brand-600 text-white font-bold text-sm shadow-md shadow-brand-500/25 transition-all active:scale-95">
+                    👍 決定了！
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 恢復預設名單確認彈窗 -->
+    <div id="resetModal" class="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+        <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-sm w-full p-6 text-center shadow-2xl border border-slate-200 dark:border-slate-700">
+            <div class="text-3xl mb-3">⚠️</div>
+            <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-2">確定要恢復預設名單？</h3>
+            <p class="text-sm text-slate-500 dark:text-slate-400 mb-6">將會重新載入內建的午餐大方向、雙平台精準店家與手搖飲清單（會保留你的「我愛吃的」與個人推薦紀錄）。</p>
+            <div class="flex gap-2.5">
+                <button id="cancelResetBtn" type="button"
+                    class="flex-1 py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold text-sm transition-all active:scale-95">
+                    取消
+                </button>
+                <button id="confirmResetBtn" type="button"
+                    class="flex-1 py-2.5 px-4 rounded-xl bg-red-500 hover:bg-red-600 text-white font-bold text-sm shadow-md shadow-red-500/25 transition-all active:scale-95">
+                    確定恢復
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 發布／更新新品彈窗 -->
+    <div id="newArrivalModal" class="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+        <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-md w-full p-6 shadow-2xl border border-emerald-200 dark:border-slate-700">
+            <div class="flex items-center justify-between mb-3">
+                <h3 class="text-lg font-black text-slate-900 dark:text-white flex items-center gap-2">
+                    <span>✨</span> 發布新品 / 即時更新菜單
+                </h3>
+                <button id="closeNewArrivalModalBtn" type="button" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-lg px-2 py-1">✕</button>
+            </div>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mb-4 leading-relaxed">
+                飲料店出季節新品，或附近外送平台新上架了好店？發布後就會同步到「精準店家」區！
+            </p>
+            <form id="newArrivalForm" class="space-y-3">
+                <div>
+                    <label for="newArrivalType" class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">更新類型</label>
+                    <select id="newArrivalType" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-400">
+                        <option value="update_drink">🧋 更新現有手搖精準店家的「最新新品」</option>
+                        <option value="new_drink_shop">🆕 新增手搖精準店家</option>
+                        <option value="new_lunch_shop">🍱 新增午餐精準店家</option>
+                    </select>
+                </div>
+
+                <div id="updateExistingDrinkFields" class="space-y-2.5">
+                    <div>
+                        <label for="targetDrinkShopSelect" class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">選擇手搖店家</label>
+                        <select id="targetDrinkShopSelect" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm"></select>
+                    </div>
+                    <div>
+                        <label for="updatedDrinkItemInput" class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">最新上市新品名稱</label>
+                        <input type="text" id="updatedDrinkItemInput" placeholder="例如：季節限定 芝芝草莓果粒" maxlength="28"
+                            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-400">
+                    </div>
+                </div>
+
+                <div id="createNewItemFields" class="hidden space-y-2.5">
+                    <input type="text" id="globalNewNameInput" placeholder="輸入精準店名" maxlength="22"
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-400">
+                    <input type="text" id="globalNewExtraInput" placeholder="熱門推薦品項（頓號隔開）" maxlength="40"
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-400">
+                </div>
+
+                <button type="submit"
+                    class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-sm font-bold shadow-md shadow-emerald-500/20 transition-all active:scale-95">
+                    🚀 立即發布並同步菜單
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- 輕量提示訊息 (Toast) -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs sm:text-sm font-bold shadow-lg opacity-0 pointer-events-none transition-all duration-300 translate-y-2 max-w-[90vw] text-center">
+        訊息內容
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, getDoc, setDoc, addDoc, updateDoc, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        /**
+         * ============================================================
+         * 1. 環境設定、分類常數與內建資料 (Defaults & Verified Shops)
+         * ============================================================
+         */
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'kghs-delivery-wheel';
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
+
+        let auth = null;
+        let db = null;
+        let currentUser = null;
+        let cloudReady = false;
+
+        const CATEGORIES = ['全部', '便當/飯食', '麵食', '異國/丼飯', '速食/炸物', '輕食/早午餐', '點心/甜湯'];
+        const BUDGETS = ['全部', '$ 銅板平價 (100以下)', '$$ 學生日常 (100-180)', '$$$ 犒賞自己 (180以上)'];
+
+        const HUNGER_OPTIONS = [
+            { key: '全部', label: '全部食量' },
+            { key: 'light', label: '😋 稍微嘴饞(輕食)' },
+            { key: 'normal', label: '🍱 正常食量' },
+            { key: 'heavy', label: '🔥 餓爆想吃飽' }
+        ];
+
+        const CRAVING_OPTIONS = [
+            { key: '全部', label: '不限風格' },
+            { key: 'soup', label: '🥣 有湯暖胃' },
+            { key: 'healthy', label: '🥗 想吃健康一點' },
+            { key: 'cold', label: '❄️ 清爽/涼的' },
+            { key: 'comfort', label: '🧀 罪惡療癒' }
+        ];
+
+        const DRINK_STYLES = [
+            { key: '全部', label: '全部風格' },
+            { key: 'tea', label: '🍵 純茶控' },
+            { key: 'milk', label: '🥛 鮮奶/奶茶' },
+            { key: 'fruit', label: '🍊 果茶清爽' },
+            { key: 'chewy', label: '🧋 咀嚼系料多' }
+        ];
+        const DRINK_BUDGETS = ['全部', '$ 50元以下', '$$ 50-75元', '$$$ 75元以上'];
+
+        const PLATFORM_OPTIONS = [
+            { key: 'all', label: '🌐 全部平台' },
+            { key: 'uber', label: '🟢 Uber Eats' },
+            { key: 'panda', label: '🐼 foodpanda' },
+            { key: 'both', label: '✨ 雙平台皆有' }
+        ];
+
+        const FAV_SCOPE_OPTIONS = [
+            { key: 'all', label: '❤️ 全部愛吃' },
+            { key: 'lunch_broad', label: '🧭 午餐大方向' },
+            { key: 'lunch_exact', label: '📍 午餐精準店' },
+            { key: 'drink_broad', label: '🧭 手搖大方向' },
+            { key: 'drink_exact', label: '📍 手搖精準店' }
+        ];
+
+        const DISLIKE_OPTIONS = [
+            { key: 'spicy', label: '🌶️ 不吃辣' },
+            { key: 'curry', label: '🍛 絕不吃咖哩' },
+            { key: 'beef', label: '🐄 不吃牛' },
+            { key: 'seafood', label: '🦐 不吃海鮮' },
+            { key: 'fried', label: '🍗 不吃炸物' },
+            { key: 'strong', label: '🌿 不吃重口味/香菜' }
+        ];
+
+        /**
+         * 1-A. 午餐【大方向】清單：
+         * - 嚴格不含任何店家名稱
+         * - 已完全移除「手搖飲+脆皮雞排」等需要兩家店才能點到的跨店組合
+         */
+        const DEFAULT_LUNCH_BROAD = [
+            // 便當/飯食
+            { id: 'lb1', name: '鴨肉飯', category: '便當/飯食', budget: '$ 銅板平價 (100以下)', tags: [], hunger: 'normal', cravings: [], excluded: false },
+            { id: 'lb2', name: '炭烤燒肉飯', category: '便當/飯食', budget: '$ 銅板平價 (100以下)', tags: [], hunger: 'normal', cravings: ['comfort'], excluded: false },
+            { id: 'lb3', name: '火雞肉飯', category: '便當/飯食', budget: '$ 銅板平價 (100以下)', tags: [], hunger: 'normal', cravings: [], excluded: false },
+            { id: 'lb4', name: '脆皮燒臘雙拼飯', category: '便當/飯食', budget: '$$ 學生日常 (100-180)', tags: [], hunger: 'heavy', cravings: ['comfort'], excluded: false },
+            { id: 'lb5', name: '炸雞腿便當', category: '便當/飯食', budget: '$$ 學生日常 (100-180)', tags: ['fried'], hunger: 'heavy', cravings: ['comfort'], excluded: false },
+            { id: 'lb6', name: '海南雞飯', category: '便當/飯食', budget: '$$ 學生日常 (100-180)', tags: [], hunger: 'normal', cravings: ['healthy'], excluded: false },
+            { id: 'lb7', name: '古早味排骨便當', category: '便當/飯食', budget: '$$ 學生日常 (100-180)', tags: ['fried'], hunger: 'heavy', cravings: ['comfort'], excluded: false },
+            { id: 'lb8', name: '香滷控肉飯', category: '便當/飯食', budget: '$ 銅板平價 (100以下)', tags: [], hunger: 'heavy', cravings: ['comfort'], excluded: false },
+            { id: 'lb9', name: '泰式椒麻雞便當', category: '便當/飯食', budget: '$$ 學生日常 (100-180)', tags: ['spicy', 'fried'], hunger: 'heavy', cravings: ['comfort'], excluded: false },
+            { id: 'lb10', name: '鹽烤鯖魚便當', category: '便當/飯食', budget: '$$ 學生日常 (100-180)', tags: ['seafood'], hunger: 'normal', cravings: ['healthy'], excluded: false },
+
+            // 麵食
+            { id: 'lb11', name: '鍋燒意麵', category: '麵食', budget: '$ 銅板平價 (100以下)', tags: ['seafood'], hunger: 'normal', cravings: ['soup'], excluded: false },
+            { id: 'lb12', name: '紅燒牛肉麵', category: '麵食', budget: '$$ 學生日常 (100-180)', tags: ['beef'], hunger: 'heavy', cravings: ['soup'], excluded: false },
+            { id: 'lb13', name: '古早味麻醬乾麵', category: '麵食', budget: '$ 銅板平價 (100以下)', tags: [], hunger: 'normal', cravings: [], excluded: false },
+            { id: 'lb14', name: '招牌麻醬涼麵', category: '麵食', budget: '$ 銅板平價 (100以下)', tags: [], hunger: 'light', cravings: ['cold'], excluded: false },
+            { id: 'lb15', name: '川味麻辣燙', category: '麵食', budget: '$$ 學生日常 (100-180)', tags: ['spicy', 'strong'], hunger: 'normal', cravings: ['soup', 'comfort'], excluded: false },
+            { id: 'lb16', name: '鮮蝦雲吞撈麵', category: '麵食', budget: '$$ 學生日常 (100-180)', tags: ['seafood'], hunger: 'normal', cravings: ['soup'], excluded: false },
+            { id: 'lb17', name: '酸辣螺螄粉', category: '麵食', budget: '$$ 學生日常 (100-180)', tags: ['spicy', 'strong'], hunger: 'normal', cravings: ['soup', 'comfort'], excluded: false },
+            { id: 'lb18', name: '鐵板炒泡麵', category: '麵食', budget: '$ 銅板平價 (100以下)', tags: [], hunger: 'light', cravings: ['comfort'], excluded: false },
+
+            // 異國/丼飯
+            { id: 'lb19', name: '日式濃郁咖哩飯', category: '異國/丼飯', budget: '$$ 學生日常 (100-180)', tags: ['curry'], hunger: 'heavy', cravings: ['comfort'], excluded: false },
+            { id: 'lb20', name: '壽喜燒牛丼', category: '異國/丼飯', budget: '$$ 學生日常 (100-180)', tags: ['beef'], hunger: 'heavy', cravings: ['comfort'], excluded: false },
+            { id: 'lb21', name: '厚切炸豬排丼', category: '異國/丼飯', budget: '$$ 學生日常 (100-180)', tags: ['fried'], hunger: 'heavy', cravings: ['comfort'], excluded: false },
+            { id: 'lb22', name: '奶油海鮮義大利麵', category: '異國/丼飯', budget: '$$$ 犒賞自己 (180以上)', tags: ['seafood'], hunger: 'normal', cravings: ['comfort'], excluded: false },
+            { id: 'lb23', name: '青醬嫩雞燉飯', category: '異國/丼飯', budget: '$$$ 犒賞自己 (180以上)', tags: [], hunger: 'heavy', cravings: ['comfort'], excluded: false },
+            { id: 'lb24', name: '韓式紫菜飯捲', category: '異國/丼飯', budget: '$$ 學生日常 (100-180)', tags: [], hunger: 'light', cravings: ['healthy'], excluded: false },
+            { id: 'lb25', name: '泰式打拋豬飯', category: '異國/丼飯', budget: '$$ 學生日常 (100-180)', tags: ['spicy', 'strong'], hunger: 'heavy', cravings: ['comfort'], excluded: false },
+            { id: 'lb26', name: '日式綜合壽司盒', category: '異國/丼飯', budget: '$$$ 犒賞自己 (180以上)', tags: ['seafood'], hunger: 'light', cravings: ['cold', 'healthy'], excluded: false },
+            { id: 'lb27', name: '越式生牛肉河粉', category: '異國/丼飯', budget: '$$ 學生日常 (100-180)', tags: ['beef', 'strong'], hunger: 'normal', cravings: ['soup', 'healthy'], excluded: false },
+
+            // 速食/炸物
+            { id: 'lb28', name: '漢堡薯條套餐', category: '速食/炸物', budget: '$$$ 犒賞自己 (180以上)', tags: ['fried'], hunger: 'heavy', cravings: ['comfort'], excluded: false },
+            { id: 'lb29', name: '個人獨享披薩', category: '速食/炸物', budget: '$$ 學生日常 (100-180)', tags: [], hunger: 'heavy', cravings: ['comfort'], excluded: false },
+            { id: 'lb30', name: '韓式洋釀炸雞', category: '速食/炸物', budget: '$$$ 犒賞自己 (180以上)', tags: ['spicy', 'fried'], hunger: 'heavy', cravings: ['comfort'], excluded: false },
+            { id: 'lb31', name: '無骨鹹酥雞', category: '速食/炸物', budget: '$$ 學生日常 (100-180)', tags: ['fried', 'strong'], hunger: 'light', cravings: ['comfort'], excluded: false },
+
+            // 輕食/早午餐
+            { id: 'lb32', name: '水餃鍋貼餐', category: '輕食/早午餐', budget: '$ 銅板平價 (100以下)', tags: [], hunger: 'normal', cravings: [], excluded: false },
+            { id: 'lb33', name: '舒肥雞胸水煮餐盒', category: '輕食/早午餐', budget: '$$ 學生日常 (100-180)', tags: [], hunger: 'normal', cravings: ['healthy'], excluded: false },
+            { id: 'lb34', name: '酥皮蛋餅', category: '輕食/早午餐', budget: '$ 銅板平價 (100以下)', tags: [], hunger: 'light', cravings: [], excluded: false },
+            { id: 'lb35', name: '鮮蔬起司潛艇堡', category: '輕食/早午餐', budget: '$$ 學生日常 (100-180)', tags: [], hunger: 'light', cravings: ['healthy', 'cold'], excluded: false },
+
+            // 點心/甜湯（單店單一品項）
+            { id: 'lb36', name: '綜合鮮奶豆花', category: '點心/甜湯', budget: '$ 銅板平價 (100以下)', tags: [], hunger: 'light', cravings: ['cold', 'soup'], excluded: false }
+        ];
+
+        /**
+         * 1-B. 午餐【精準店家】清單：
+         * 全數為高雄女中周邊（前金／五福／鹽埕／自強／成功路）真實 Uber Eats / foodpanda 店家與直連網址
+         */
+        const DEFAULT_LUNCH_EXACT = [
+            {
+                id: 'le1', name: '少點鹽健康餐盒專賣（前金店）', area: '前金區瑞源路67號',
+                category: '輕食/早午餐', budget: '$$ 學生日常 (100-180)',
+                tags: [], hunger: 'normal', cravings: ['healthy', 'soup'],
+                platforms: ['uber', 'panda'],
+                uberUrl: 'https://www.ubereats.com/tw/store/%E5%B0%91%E9%BB%9E%E9%B9%BD%E5%81%A5%E5%BA%B7%E9%A4%90%E7%9B%92%E5%B0%88%E8%B3%A3%E5%89%8D%E9%87%91%E5%BA%97/XfKMCPtbW0Osd5xmJxkUCw',
+                pandaUrl: 'https://www.foodpanda.com.tw/restaurant/gd6c/shao-dian-yan-jian-kang-can-he-zhuan-mai-gao-xiong-qian-jin-dian',
+                recommendNote: '健康餐盒配香菇雞湯、鳳梨苦瓜雞湯超適合想吃清爽的同學！',
+                isRecommended: false, excluded: false
+            },
+            {
+                id: 'le2', name: '早到晚到（鹽埕店）', area: '鹽埕區北端街62號',
+                category: '麵食', budget: '$$ 學生日常 (100-180)',
+                tags: [], hunger: 'normal', cravings: ['soup', 'comfort'],
+                platforms: ['uber', 'panda'],
+                uberUrl: 'https://www.ubereats.com/tw/store/%E6%97%A9%E5%88%B0%E6%99%9A%E5%88%B0-%E9%B9%BD%E5%9F%95%E5%BA%97/QMzViU9iVwCMtSpF1hx-cA',
+                pandaUrl: 'https://www.foodpanda.com.tw/restaurant/ioeu/zao-dao-wan-dao-yan-cheng-dian',
+                recommendNote: '牛奶起司鍋燒、古早味炒泡麵、各式熱壓吐司同一家都能點！',
+                isRecommended: false, excluded: false
+            },
+            {
+                id: 'le3', name: '八方雲集（前金自立店）', area: '前金區自立二路133號',
+                category: '輕食/早午餐', budget: '$ 銅板平價 (100以下)',
+                tags: [], hunger: 'normal', cravings: ['soup'],
+                platforms: ['uber', 'panda'],
+                uberUrl: 'https://www.ubereats.com/tw/store/%E5%85%AB%E6%96%B9%E9%9B%B2%E9%9B%86-%E5%89%8D%E9%87%91%E8%87%AA%E7%AB%8B%E5%BA%97/J1wOhlMYXau43uz5b7LLSQ',
+                pandaUrl: 'https://www.foodpanda.com.tw/restaurant/er3k/ba-fang-yun-ji-qian-jin-zi-li-dian',
+                recommendNote: '招牌鍋貼、鮮蝦水餃、酸辣湯高CP值經典選擇。',
+                isRecommended: false, excluded: false
+            },
+            {
+                id: 'le4', name: '麥當勞（高雄五福一店 S25）', area: '五福路商圈',
+                category: '速食/炸物', budget: '$$$ 犒賞自己 (180以上)',
+                tags: ['fried'], hunger: 'heavy', cravings: ['comfort'],
+                platforms: ['uber', 'panda'],
+                uberUrl: 'https://www.ubereats.com/tw/store/%E9%BA%A5%E7%95%B6%E5%8B%9E-%E9%AB%98%E9%9B%84%E4%BA%94%E7%A6%8F%E4%B8%80-mcdonalds-s25/yiVJRHfHT1WOrUUGVw5wGA',
+                pandaUrl: 'https://www.foodpanda.com.tw/restaurant/b6dp/mai-dang-lao-s25-gao-xiong-wu-fu-dian',
+                recommendNote: '段考完或星期五療癒首選：麥克雞塊、勁辣雞腿堡套餐。',
+                isRecommended: false, excluded: false
+            },
+            {
+                id: 'le5', name: '老江紅茶牛奶（成功店）', area: '前金區成功一路244號',
+                category: '輕食/早午餐', budget: '$ 銅板平價 (100以下)',
+                tags: [], hunger: 'light', cravings: ['cold', 'comfort'],
+                platforms: ['uber', 'panda'],
+                uberUrl: 'https://www.ubereats.com/tw/store/%E8%80%81%E6%B1%9F%E7%B4%85%E8%8C%B6%E7%89%9B%E5%A5%B6-%E6%88%90%E5%8A%9F%E5%BA%97/CP8Ny-ebQyyGxg-0MQGhXw',
+                pandaUrl: 'https://www.foodpanda.com.tw/restaurant/tp3w/lao-jiang-hong-cha-niu-nai-gao-xiong-cheng-gong-dian',
+                recommendNote: '同一家就能點到燒肉蛋吐司、鍋燒麵跟招牌紅茶牛奶！',
+                isRecommended: false, excluded: false
+            },
+            {
+                id: 'le6', name: '金城鴨肉', area: '前金區五福三路62號（超近雄女）',
+                category: '便當/飯食', budget: '$ 銅板平價 (100以下)',
+                tags: [], hunger: 'normal', cravings: ['soup'],
+                platforms: ['panda'],
+                uberUrl: '',
+                pandaUrl: 'https://www.foodpanda.com.tw/restaurant/y1nj/jin-cheng-ya-rou',
+                recommendNote: '就在五福三路上離學校超近！鴨肉飯配青菜與湯品超順口。',
+                isRecommended: false, excluded: false
+            },
+            {
+                id: 'le7', name: '鹽埕鴨肉意麵', area: '鹽埕區大智路126號',
+                category: '麵食', budget: '$ 銅板平價 (100以下)',
+                tags: [], hunger: 'normal', cravings: ['soup'],
+                platforms: ['uber'],
+                uberUrl: 'https://www.ubereats.com/tw/store/%E9%B9%BD%E5%9F%95%E9%B4%A8%E8%82%89%E6%84%8F%E9%BA%B5/LRe8kLR7W3eKHF4YBTeS0A',
+                pandaUrl: '',
+                recommendNote: '鹽埕老店 4.8 星，必點粗意麵與鴨肉飯配當歸湯！',
+                isRecommended: true, authorName: '高二5班 吃貨', excluded: false
+            },
+            {
+                id: 'le8', name: '一品鴨莊（鹽埕店）', area: '鹽埕區七賢三路160號',
+                category: '便當/飯食', budget: '$$ 學生日常 (100-180)',
+                tags: [], hunger: 'heavy', cravings: ['comfort'],
+                platforms: ['uber'],
+                uberUrl: 'https://www.ubereats.com/tw/store/%E4%B8%80%E5%93%81%E9%B4%A8%E8%8E%8A-%E9%B9%BD%E5%9F%95%E5%BA%97/4KK9eq-oXSCBMdYd9zhw7w',
+                pandaUrl: '',
+                recommendNote: '4.9 星超人氣烤鴨三寶飯、脆皮燒腩飯份量超足！',
+                isRecommended: true, authorName: '雄女高三學姐', excluded: false
+            },
+            {
+                id: 'le9', name: '樂卡咪長腳麵食館', area: '鹽埕區新樂街75號',
+                category: '麵食', budget: '$ 銅板平價 (100以下)',
+                tags: [], hunger: 'normal', cravings: ['soup'],
+                platforms: ['uber'],
+                uberUrl: 'https://www.ubereats.com/tw/store/%E6%A8%82%E5%8D%A1%E5%92%AA%E9%95%B7%E8%85%B3%E9%BA%B5%E9%A3%9F%E9%A4%A8/j0zuYzC1UBmHB7r_HebmmA',
+                pandaUrl: '',
+                recommendNote: '4.8 星古早味乾麵與燙青菜，平價又飽足。',
+                isRecommended: false, excluded: false
+            },
+            {
+                id: 'le10', name: '吉野家（高雄五福店）', area: '新興區五福二路262號',
+                category: '異國/丼飯', budget: '$$ 學生日常 (100-180)',
+                tags: ['beef'], hunger: 'heavy', cravings: ['comfort'],
+                platforms: ['uber'],
+                uberUrl: 'https://www.ubereats.com/tw/store/%E5%90%89%E9%87%8E%E5%AE%B6-%E9%AB%98%E9%9B%84%E4%BA%94%E7%A6%8F%E5%BA%97/94izh3d3S1mmAmnJ6x6hLg',
+                pandaUrl: '',
+                recommendNote: '經典日式牛丼、豚丼與溫泉蛋快速出餐。',
+                isRecommended: false, excluded: false
+            },
+            {
+                id: 'le11', name: '靖騰壽司', area: '前金區自強二路168號',
+                category: '異國/丼飯', budget: '$$ 學生日常 (100-180)',
+                tags: ['seafood'], hunger: 'light', cravings: ['cold', 'healthy'],
+                platforms: ['uber'],
+                uberUrl: 'https://www.ubereats.com/tw/store/%E9%9D%96%E9%A8%B0%E5%A3%BD%E5%8F%B8/Yq-WytMoVF617XEJDcRTWw',
+                pandaUrl: '',
+                recommendNote: '熱天想吃清爽一點的首選日式壽司外送。',
+                isRecommended: false, excluded: false
+            },
+            {
+                id: 'le12', name: '八方雲集（前金自強店）', area: '前金區自強路商圈',
+                category: '輕食/早午餐', budget: '$ 銅板平價 (100以下)',
+                tags: [], hunger: 'normal', cravings: ['soup'],
+                platforms: ['panda'],
+                uberUrl: '',
+                pandaUrl: 'https://www.foodpanda.com.tw/restaurant/d8lq/ba-fang-yun-ji-qian-jin-zi-qiang-dian',
+                recommendNote: '離校超近的鍋貼水餃分店，foodpanda 配送快速。',
+                isRecommended: false, excluded: false
+            },
+            {
+                id: 'le13', name: '悟饕池上飯包（高雄成功店）', area: '成功路商圈',
+                category: '便當/飯食', budget: '$$ 學生日常 (100-180)',
+                tags: [], hunger: 'heavy', cravings: [],
+                platforms: ['panda'],
+                uberUrl: '',
+                pandaUrl: 'https://www.foodpanda.com.tw/restaurant/yfhz/wu-tao-chi-shang-fan-bao-gao-xiong-cheng-gong-dian',
+                recommendNote: '經典木盒飯包，米飯 Q 彈、配菜均衡。',
+                isRecommended: false, excluded: false
+            },
+            {
+                id: 'le14', name: '胖老爹美式炸雞（五福仁愛店）', area: '五福路商圈',
+                category: '速食/炸物', budget: '$$ 學生日常 (100-180)',
+                tags: ['fried'], hunger: 'heavy', cravings: ['comfort'],
+                platforms: ['panda'],
+                uberUrl: '',
+                pandaUrl: 'https://www.foodpanda.com.tw/restaurant/a7mo/pang-lao-die-mei-shi-zha-ji-wu-fu-ren-ai-dian',
+                recommendNote: '現炸奶香炸雞超邪惡，適合班上一起揪團點餐！',
+                isRecommended: false, excluded: false
+            },
+            {
+                id: 'le15', name: '蝦桶 Shrimp Master', area: '鹽埕／前金配送圈',
+                category: '異國/丼飯', budget: '$$$ 犒賞自己 (180以上)',
+                tags: ['seafood', 'strong'], hunger: 'heavy', cravings: ['comfort'],
+                platforms: ['panda'],
+                uberUrl: '',
+                pandaUrl: 'https://www.foodpanda.com.tw/restaurant/vg87/xia-tong-shrimp-master',
+                recommendNote: '偶爾想犒賞自己吃重口味海鮮料理的好選擇。',
+                isRecommended: false, excluded: false
+            }
+        ];
+
+        /**
+         * 1-C. 手搖飲【大方向】清單：
+         * 嚴格純飲品品項，不含任何飲料店名稱
+         */
+        const DEFAULT_DRINK_BROAD = [
+            { id: 'db1', name: '四季春珍波椰', styles: ['tea', 'chewy'], budget: '$ 50元以下', excluded: false },
+            { id: 'db2', name: '波霸珍珠奶茶', styles: ['milk', 'chewy'], budget: '$ 50元以下', excluded: false },
+            { id: 'db3', name: '熟成紅茶拿鐵', styles: ['milk'], budget: '$$ 50-75元', excluded: false },
+            { id: 'db4', name: '芝士奶蓋春烏龍', styles: ['tea', 'milk'], budget: '$$ 50-75元', excluded: false },
+            { id: 'db5', name: '粉粿桂花檸檬', styles: ['fruit', 'chewy'], budget: '$$ 50-75元', excluded: false },
+            { id: 'db6', name: '紅柚翡翠果茶', styles: ['fruit'], budget: '$$ 50-75元', excluded: false },
+            { id: 'db7', name: '柳橙果粒綠茶', styles: ['fruit'], budget: '$$ 50-75元', excluded: false },
+            { id: 'db8', name: '楊枝甘露', styles: ['fruit', 'chewy'], budget: '$$$ 75元以上', excluded: false },
+            { id: 'db9', name: '大甲芋頭鮮奶', styles: ['milk', 'chewy'], budget: '$$$ 75元以上', excluded: false },
+            { id: 'db10', name: '杏仁凍烏龍茶', styles: ['tea', 'chewy'], budget: '$$ 50-75元', excluded: false },
+            { id: 'db11', name: '綠茶凍鮮奶茶', styles: ['milk', 'chewy'], budget: '$$ 50-75元', excluded: false },
+            { id: 'db12', name: '古早味紅茶牛奶', styles: ['milk'], budget: '$$ 50-75元', excluded: false },
+            { id: 'db13', name: '焙烏龍鮮奶', styles: ['milk'], budget: '$$ 50-75元', excluded: false },
+            { id: 'db14', name: '芭樂檸檬', styles: ['fruit'], budget: '$$ 50-75元', excluded: false },
+            { id: 'db15', name: '蘋果紅茶', styles: ['fruit', 'tea'], budget: '$$ 50-75元', excluded: false },
+            { id: 'db16', name: '優多綠茶', styles: ['fruit', 'tea'], budget: '$ 50元以下', excluded: false },
+            { id: 'db17', name: '冬瓜檸檬', styles: ['fruit'], budget: '$ 50元以下', excluded: false },
+            { id: 'db18', name: '純高山金萱茶', styles: ['tea'], budget: '$ 50元以下', excluded: false },
+            { id: 'db19', name: '芝麻糊凍奶茶', styles: ['milk', 'chewy'], budget: '$$ 50-75元', excluded: false },
+            { id: 'db20', name: '泰式煉乳奶茶', styles: ['milk'], budget: '$$$ 75元以上', excluded: false },
+            { id: 'db21', name: '冰淇淋紅茶', styles: ['milk', 'tea'], budget: '$ 50元以下', excluded: false },
+            { id: 'db22', name: '番茄梅冰沙', styles: ['fruit'], budget: '$$$ 75元以上', excluded: false }
+        ];
+
+        /**
+         * 1-D. 手搖飲【精準店家】清單：
+         * 全數為雄女周邊（鹽埕／前金／自強／新崛江／五福路）真實 Uber Eats / foodpanda 飲料店與直連網址
+         */
+        const DEFAULT_DRINK_EXACT = [
+            {
+                id: 'de1', name: '得正 OOLONG TEA PROJECT（鹽埕計劃）', area: '鹽埕區大仁路158號',
+                styles: ['tea', 'milk'], budget: '$ 50元以下',
+                hotDrinks: ['春烏龍', '芝士奶蓋春烏龍', '檸檬春烏龍'],
+                newArrival: '熱飲推薦：焙烏龍鮮奶 / 緋烏龍鮮奶',
+                platforms: ['uber', 'panda'],
+                uberUrl: 'https://www.ubereats.com/tw/store/%E5%BE%97%E6%AD%A3-oolong-tea-project-%E9%AB%98%E9%9B%84%E9%B9%BD%E5%9F%95%E8%A8%88%E5%8A%83/xHqCmSgtV9uYyVGQVSQOMA',
+                pandaUrl: 'https://www.foodpanda.com.tw/restaurant/d2c5/de-zheng-oolong-tea-project-gao-xiong-yan-cheng-ji-hua',
+                isRecommended: false, excluded: false
+            },
+            {
+                id: 'de2', name: '迷客夏 Milksha（高雄鹽埕店）', area: '鹽埕區五福四路140號',
+                styles: ['milk', 'chewy'], budget: '$$ 50-75元',
+                hotDrinks: ['珍珠紅茶拿鐵', '大甲芋頭鮮奶', '娜杯紅茶拿鐵'],
+                newArrival: '新品推薦：焙茶鮮奶系列',
+                platforms: ['uber', 'panda'],
+                uberUrl: 'https://www.ubereats.com/tw/store/%E8%BF%B7%E5%AE%A2%E5%A4%8F-milksha-%E9%AB%98%E9%9B%84%E9%B9%BD%E5%9F%95%E5%BA%97/8Sp1q69FUW23n1UDsZIDjw',
+                pandaUrl: 'https://www.foodpanda.com.tw/restaurant/huhl/mi-ke-xia-milksha-yan-cheng-dian',
+                isRecommended: false, excluded: false
+            },
+            {
+                id: 'de3', name: '麻古茶坊（鹽埕七賢／新崛江店）', area: 'Uber: 鹽埕七賢 / panda: 新崛江',
+                styles: ['fruit', 'chewy', 'tea'], budget: '$$$ 75元以上',
+                hotDrinks: ['柳橙果粒茶', '芝芝金萱', '香橙果粒茶'],
+                newArrival: '季節限定：芝芝草莓果粒 / 楊枝甘露',
+                platforms: ['uber', 'panda'],
+                uberUrl: 'https://www.ubereats.com/tw/store/%E9%BA%BB%E5%8F%A4%E8%8C%B6%E5%9D%8A-%E9%B9%BD%E5%9F%95%E4%B8%83%E8%B3%A2%E5%BA%97/4WS5XGJWXNqgDIWiIOD17A',
+                pandaUrl: 'https://www.foodpanda.com.tw/restaurant/gk71/ma-gu-cha-fang-xin-jue-jiang-dian',
+                isRecommended: false, excluded: false
+            },
+            {
+                id: 'de4', name: '五桐號 WooTEA（漢神自強／崛江）', area: 'Uber: 漢神自強 / panda: 崛江店',
+                styles: ['chewy', 'milk', 'tea'], budget: '$$ 50-75元',
+                hotDrinks: ['綠茶凍五桐奶茶', '杏仁凍五桐茶', '荔枝冰茶凍飲'],
+                newArrival: '限定推薦：雪絨草莓奶酪',
+                platforms: ['uber', 'panda'],
+                uberUrl: 'https://www.ubereats.com/tw/store/%E4%BA%94%E6%A1%90%E8%99%9Fwootea-%E9%AB%98%E9%9B%84%E6%BC%A2%E7%A5%9E%E8%87%AA%E5%BC%B7%E5%BA%97/p8jQC6n5Vjys8xzRSFVW4g',
+                pandaUrl: 'https://www.foodpanda.com.tw/restaurant/m6ih/wu-tong-hao-wootea-gao-xiong-jue-jiang-dian',
+                isRecommended: false, excluded: false
+            },
+            {
+                id: 'de5', name: '老江紅茶牛奶（成功店）', area: '前金區成功一路244號',
+                styles: ['milk', 'tea'], budget: '$$ 50-75元',
+                hotDrinks: ['招牌紅茶牛奶', '古早味紅茶', '綠豆汁鮮奶'],
+                newArrival: '高雄在地經典：香濃紅茶牛奶',
+                platforms: ['uber', 'panda'],
+                uberUrl: 'https://www.ubereats.com/tw/store/%E8%80%81%E6%B1%9F%E7%B4%85%E8%8C%B6%E7%89%9B%E5%A5%B6-%E6%88%90%E5%8A%9F%E5%BA%97/CP8Ny-ebQyyGxg-0MQGhXw',
+                pandaUrl: 'https://www.foodpanda.com.tw/restaurant/tp3w/lao-jiang-hong-cha-niu-nai-gao-xiong-cheng-gong-dian',
+                isRecommended: false, excluded: false
+            },
+            {
+                id: 'de6', name: '50嵐（五福鹽埕店）', area: '鹽埕區五福四路134號',
+                styles: ['tea', 'milk', 'chewy'], budget: '$ 50元以下',
+                hotDrinks: ['1號(四季春+珍波椰)', '波霸奶茶', '冰淇淋紅茶'],
+                newArrival: '人氣回歸：重焙烏龍拿鐵',
+                platforms: ['uber'],
+                uberUrl: 'https://www.ubereats.com/tw/store/50%E5%B5%90-%E4%BA%94%E7%A6%8F%E9%B9%BD%E5%9F%95%E5%BA%97/mY_jEXW5WliRhUyz0bRz0g',
+                pandaUrl: '',
+                isRecommended: false, excluded: false
+            },
+            {
+                id: 'de7', name: '可不可熟成茶行（漢神自強店）', area: '前金區自強三路254號',
+                styles: ['tea', 'milk'], budget: '$$ 50-75元',
+                hotDrinks: ['熟成紅茶', '白玉歐蕾', '胭脂紅茶'],
+                newArrival: '特色配料：春梅凍 / 墨玉',
+                platforms: ['panda'],
+                uberUrl: '',
+                pandaUrl: 'https://www.foodpanda.com.tw/restaurant/ntp8/ke-bu-ke-shou-cheng-cha-xing-han-shen-zi-qiang-dian',
+                isRecommended: false, excluded: false
+            },
+            {
+                id: 'de8', name: '鶴茶樓（高雄崛江店）', area: '新興區新田路193號',
+                styles: ['tea', 'milk', 'chewy'], budget: '$$ 50-75元',
+                hotDrinks: ['鶴頂那堤', '芝麻糊凍奶茶', '藝伎紅茶'],
+                newArrival: '人氣推薦：泰奶凍鶴頂那堤',
+                platforms: ['panda'],
+                uberUrl: '',
+                pandaUrl: 'https://www.foodpanda.com.tw/restaurant/g5ob/he-cha-lou-gao-xiong-jue-jiang-dian',
+                isRecommended: false, excluded: false
+            },
+            {
+                id: 'de9', name: '大苑子（高雄自強店）', area: '苓雅區自強三路131號',
+                styles: ['fruit'], budget: '$$$ 75元以上',
+                hotDrinks: ['芭樂檸檬', '番茄梅', '鮮搾柳丁綠'],
+                newArrival: '當季鮮果：莓好時光系列',
+                platforms: ['panda'],
+                uberUrl: '',
+                pandaUrl: 'https://www.foodpanda.com.tw/restaurant/z4td/da-yuan-zi-gao-xiong-zi-qiang-dian',
+                isRecommended: false, excluded: false
+            },
+            {
+                id: 'de10', name: '八曜和茶（高雄苓雅自強店）', area: '苓雅自強商圈',
+                styles: ['tea', 'fruit'], budget: '$$ 50-75元',
+                hotDrinks: ['柚香覺醒307', '曜室牧場奶茶', '83蜂見茶'],
+                newArrival: '極韻白奶茶人氣必喝',
+                platforms: ['panda'],
+                uberUrl: '',
+                pandaUrl: 'https://www.foodpanda.com.tw/restaurant/glxx/ba-yao-he-cha-gao-xiong-ling-ya-zi-qiang-dian',
+                isRecommended: true, authorName: '高一8班 小柚', excluded: false
+            },
+            {
+                id: 'de11', name: '飲仕 insir（前金五福大立店）', area: '前金區五福三路58號（超近雄女！）',
+                styles: ['tea', 'milk', 'fruit'], budget: '$$ 50-75元',
+                hotDrinks: ['招牌茶飲系列', '鮮奶拿鐵'],
+                newArrival: '就在雄女附近五福三路上！',
+                platforms: ['panda'],
+                uberUrl: '',
+                pandaUrl: 'https://www.foodpanda.com.tw/restaurant/pxv0/yin-shi-insir-qian-jin-wu-fu-da-li-dian',
+                isRecommended: false, excluded: false
+            },
+            {
+                id: 'de12', name: '偷喝奶茶 little drink（鹽埕）', area: '鹽埕區新樂街154號',
+                styles: ['milk', 'chewy'], budget: '$$ 50-75元',
+                hotDrinks: ['鹽埕鮮奶茶', '珍珠鮮奶茶'],
+                newArrival: 'Uber Eats 5.0 星好評鮮奶茶',
+                platforms: ['uber'],
+                uberUrl: 'https://www.ubereats.com/tw/store/%E5%81%B7%E5%96%9D%E5%A5%B6%E8%8C%B6-little-drink-%E9%B9%BD%E5%9F%95%E9%AE%AE%E5%A5%B6%E8%8C%B6%E6%8E%A8%E8%96%A6/qRu3Dly1Xi-kdTJZlrC6Rg',
+                pandaUrl: '',
+                isRecommended: false, excluded: false
+            },
+            {
+                id: 'de13', name: '泰式奶茶（鹽埕店）', area: '鹽埕區新樂街163巷3號',
+                styles: ['milk', 'tea'], budget: '$$$ 75元以上',
+                hotDrinks: ['招牌泰式奶茶', '泰式奶綠', '泰式美祿'],
+                newArrival: '新品推薦：生椰可可冰沙',
+                platforms: ['uber'],
+                uberUrl: 'https://www.ubereats.com/tw/store/%E6%B3%B0%E5%BC%8F%E5%A5%B6%E8%8C%B6-%E9%B9%BD%E5%9F%95%E5%BA%97/gbA-SAt4XwGLVZuTyOVlEQ',
+                pandaUrl: '',
+                isRecommended: false, excluded: false
+            },
+            {
+                id: 'de14', name: '烏弄（鼓山西子灣店）', area: '西子灣／鹽埕外送圈',
+                styles: ['tea', 'chewy'], budget: '$ 50元以下',
+                hotDrinks: ['杏仁凍冬片仔', '金萱烏龍', '桑椹鮮奶'],
+                newArrival: '推薦：桂花凍名間鄉冬片',
+                platforms: ['panda'],
+                uberUrl: '',
+                pandaUrl: 'https://www.foodpanda.com.tw/restaurant/qds0/wu-nong-gu-shan-xi-zi-wan-dian',
+                isRecommended: false, excluded: false
+            },
+            {
+                id: 'de15', name: '天仁釀茶所（漢神百貨店）', area: '前金漢神百貨商圈',
+                styles: ['tea', 'milk'], budget: '$$ 50-75元',
+                hotDrinks: ['913茶王', '鮮奶茶系列'],
+                newArrival: '茶韻回甘，適合無糖茶控',
+                platforms: ['panda'],
+                uberUrl: '',
+                pandaUrl: 'https://www.foodpanda.com.tw/restaurant/jxjt/tian-ren-niang-cha-suo-han-shen-bai-huo-dian',
+                isRecommended: false, excluded: false
+            },
+            {
+                id: 'de16', name: '不二本一茶製造所', area: '鹽埕區新樂街129號',
+                styles: ['tea', 'milk'], budget: '$$ 50-75元',
+                hotDrinks: ['特色純茶', '鮮奶調飲'],
+                newArrival: '鹽埕在地好評手搖飲',
+                platforms: ['panda'],
+                uberUrl: '',
+                pandaUrl: 'https://www.foodpanda.com.tw/restaurant/qh4s/bu-er-ben-cha-zhi-zao-suo',
+                isRecommended: false, excluded: false
+            }
+        ];
+
+        // 預設學姐精選推薦（對應到精準店家，供同學推薦牆展示）
+        const STARTER_RECOMMENDATIONS = [
+            {
+                id: 'starter_l1',
+                type: 'lunch',
+                exactId: 'le8',
+                name: '一品鴨莊（鹽埕店）',
+                category: '便當/飯食',
+                budget: '$$ 學生日常 (100-180)',
+                platform: 'uber',
+                url: 'https://www.ubereats.com/tw/store/%E4%B8%80%E5%93%81%E9%B4%A8%E8%8E%8A-%E9%B9%BD%E5%9F%95%E5%BA%97/4KK9eq-oXSCBMdYd9zhw7w',
+                note: '烤鴨三寶飯與脆皮燒腩飯超讚！中午吃這家超滿足',
+                authorName: '雄女高三學姐',
+                authorId: 'system',
+                likes: 18,
+                isStarter: true,
+                createdAt: 1
+            },
+            {
+                id: 'starter_l2',
+                type: 'lunch',
+                exactId: 'le7',
+                name: '鹽埕鴨肉意麵',
+                category: '麵食',
+                budget: '$ 銅板平價 (100以下)',
+                platform: 'uber',
+                url: 'https://www.ubereats.com/tw/store/%E9%B9%BD%E5%9F%95%E9%B4%A8%E8%82%89%E6%84%8F%E9%BA%B5/LRe8kLR7W3eKHF4YBTeS0A',
+                note: '下雨天不能出校門必點，粗意麵加鴨肉湯暖胃又划算！',
+                authorName: '高二5班 吃貨',
+                authorId: 'system',
+                likes: 12,
+                isStarter: true,
+                createdAt: 2
+            },
+            {
+                id: 'starter_d1',
+                type: 'drink',
+                exactId: 'de10',
+                name: '八曜和茶（高雄苓雅自強店）',
+                category: '🍊 果茶清爽',
+                budget: '$$ 50-75元',
+                platform: 'panda',
+                url: 'https://www.foodpanda.com.tw/restaurant/glxx/ba-yao-he-cha-gao-xiong-ling-ya-zi-qiang-dian',
+                note: '柚香覺醒307 一分糖去冰剛剛好，班群揪團秒成團！',
+                authorName: '高一8班 小柚',
+                authorId: 'system',
+                likes: 21,
+                isStarter: true,
+                createdAt: 3
+            },
+            {
+                id: 'starter_d2',
+                type: 'drink',
+                exactId: 'de1',
+                name: '得正 OOLONG TEA PROJECT（鹽埕計劃）',
+                category: '🍵 純茶控',
+                budget: '$ 50元以下',
+                platform: 'both',
+                url: 'https://www.ubereats.com/tw/store/%E5%BE%97%E6%AD%A3-oolong-tea-project-%E9%AB%98%E9%9B%84%E9%B9%BD%E5%9F%95%E8%A8%88%E5%8A%83/xHqCmSgtV9uYyVGQVSQOMA',
+                note: '芝士奶蓋春烏龍超好喝，雙平台都點得到！',
+                authorName: '高二2班 烏龍控',
+                authorId: 'system',
+                likes: 15,
+                isStarter: true,
+                createdAt: 4
+            }
+        ];
+
+        const WHEEL_PALETTES = {
+            lunch: ['#f95738', '#ff8c42', '#f4a261', '#e9c46a', '#2a9d8f', '#4ea8de', '#e76f51', '#f3722c', '#90be6d', '#577590'],
+            drink: ['#f59e0b', '#fb923c', '#eab308', '#14b8a6', '#38bdf8', '#d97706', '#fbbf24', '#10b981', '#6366f1', '#f97316'],
+            fav:   ['#f43f5e', '#fb7185', '#ec4899', '#f97316', '#e11d48', '#f59e0b', '#d946ef', '#fb923c', '#ef4444', '#a855f7']
+        };
+
+        /**
+         * ============================================================
+         * 2. 核心狀態管理 (Application State)
+         * ============================================================
+         */
+        let state = {
+            mode: 'lunch',               // 'lunch' | 'drink' | 'fav'
+            subMode: {
+                lunch: 'broad',          // 'broad' | 'exact'
+                drink: 'broad'           // 'broad' | 'exact'
+            },
+            favScope: 'all',             // 'all' | 'lunch_broad' | 'lunch_exact' | 'drink_broad' | 'drink_exact'
+            activeRightTab: 'myList',    // 'myList' | 'recLunch' | 'recDrink'
+            nickname: '雄女同學',
+            theme: 'light',
+
+            // 四大獨立清單池
+            lunchBroad: cloneArr(DEFAULT_LUNCH_BROAD),
+            lunchExact: cloneArr(DEFAULT_LUNCH_EXACT),
+            drinkBroad: cloneArr(DEFAULT_DRINK_BROAD),
+            drinkExact: cloneArr(DEFAULT_DRINK_EXACT),
+
+            // 個人化記憶資料
+            favorites: [],               // array of { key: 'lunch_exact:le1', pool: 'lunch_exact', id: 'le1', addedAt }
+            myRecommendations: [],       // 記憶「這個同學推薦過甚麼」，顯示在個人檔案中
+            history: [],
+            dislikes: [],
+            customDislikes: [],
+            likedRecIds: [],
+
+            // 公共即時資料
+            recommendations: [],
+            liveMenuUpdates: [],
+
+            // 篩選條件
+            selectedPlatform: 'all',     // 'all' | 'uber' | 'panda' | 'both'
+            onlyRecommended: false,
+            selectedHunger: '全部',
+            selectedCraving: '全部',
+            selectedCategory: '全部',
+            selectedBudget: '全部',
+            selectedDrinkStyle: '全部',
+            selectedDrinkBudget: '全部',
+            searchKeyword: '',
+
+            // 轉盤動畫狀態
+            currentRotation: 0,
+            isSpinning: false,
+            currentWinner: null,
+            currentWinnerPool: null
+        };
+
+        function cloneArr(arr) {
+            return arr.map(item => ({
+                ...item,
+                tags: Array.isArray(item.tags) ? [...item.tags] : undefined,
+                cravings: Array.isArray(item.cravings) ? [...item.cravings] : undefined,
+                styles: Array.isArray(item.styles) ? [...item.styles] : undefined,
+                hotDrinks: Array.isArray(item.hotDrinks) ? [...item.hotDrinks] : undefined,
+                platforms: Array.isArray(item.platforms) ? [...item.platforms] : undefined
+            }));
+        }
+
+        /**
+         * ============================================================
+         * 3. DOM 元素取得
+         * ============================================================
+         */
+        const $ = (id) => document.getElementById(id);
+
+        const modeLunchBtn = $('modeLunchBtn');
+        const modeDrinkBtn = $('modeDrinkBtn');
+        const modeFavBtn = $('modeFavBtn');
+        const favModeCount = $('favModeCount');
+        const subModeBar = $('subModeBar');
+        const subBroadBtn = $('subBroadBtn');
+        const subExactBtn = $('subExactBtn');
+        const subBroadLabel = $('subBroadLabel');
+        const subExactLabel = $('subExactLabel');
+
+        const profileBtn = $('profileBtn');
+        const profileNameBadge = $('profileNameBadge');
+        const profileFavMiniCount = $('profileFavMiniCount');
+        const profileModal = $('profileModal');
+        const closeProfileModalBtn = $('closeProfileModalBtn');
+        const profileForm = $('profileForm');
+        const nicknameInput = $('nicknameInput');
+        const statFavCount = $('statFavCount');
+        const statMyRecCount = $('statMyRecCount');
+        const statDislikeCount = $('statDislikeCount');
+        const profileMyRecsList = $('profileMyRecsList');
+        const syncStatusText = $('syncStatusText');
+        const userIdDisplay = $('userIdDisplay');
+        const copyUserIdBtn = $('copyUserIdBtn');
+
+        const themeToggle = $('themeToggle');
+        const themeIcon = $('themeIcon');
+        const themeText = $('themeText');
+
+        const filterSectionTitle = $('filterSectionTitle');
+        const activeCountBadge = $('activeCountBadge');
+        const platformFilterBox = $('platformFilterBox');
+        const platformFilters = $('platformFilters');
+        const onlyRecommendedToggle = $('onlyRecommendedToggle');
+        const favFilterSection = $('favFilterSection');
+        const favScopeFilters = $('favScopeFilters');
+        const lunchFilterSection = $('lunchFilterSection');
+        const drinkFilterSection = $('drinkFilterSection');
+
+        const hungerFilters = $('hungerFilters');
+        const cravingFilters = $('cravingFilters');
+        const categoryFilters = $('categoryFilters');
+        const budgetFilters = $('budgetFilters');
+        const dislikeFilters = $('dislikeFilters');
+        const customDislikeForm = $('customDislikeForm');
+        const customDislikeInput = $('customDislikeInput');
+        const customDislikeTags = $('customDislikeTags');
+        const drinkStyleFilters = $('drinkStyleFilters');
+        const drinkBudgetFilters = $('drinkBudgetFilters');
+        const openNewArrivalQuickBtn = $('openNewArrivalQuickBtn');
+
+        const wheelWrapper = $('wheelWrapper');
+        const wheelPointer = $('wheelPointer');
+        const pointerShape = $('pointerShape');
+        const wheelCanvas = $('wheelCanvas');
+        const wheelCtx = wheelCanvas.getContext('2d');
+        const emptyWheelState = $('emptyWheelState');
+        const emptyWheelTitle = $('emptyWheelTitle');
+        const emptyWheelDesc = $('emptyWheelDesc');
+        const spinBtn = $('spinBtn');
+        const spinBtnText = $('spinBtnText');
+
+        const historyList = $('historyList');
+        const clearHistoryBtn = $('clearHistoryBtn');
+
+        const tabMyList = $('tabMyList');
+        const tabRecLunch = $('tabRecLunch');
+        const tabRecDrink = $('tabRecDrink');
+        const recLunchCountBadge = $('recLunchCountBadge');
+        const recDrinkCountBadge = $('recDrinkCountBadge');
+        const myListPanel = $('myListPanel');
+        const recommendPanel = $('recommendPanel');
+
+        const myListHeading = $('myListHeading');
+        const myListSubheading = $('myListSubheading');
+        const openNewArrivalBtn = $('openNewArrivalBtn');
+        const resetDefaultBtn = $('resetDefaultBtn');
+        const liveUpdatesBanner = $('liveUpdatesBanner');
+        const liveUpdatesText = $('liveUpdatesText');
+        const listSearchInput = $('listSearchInput');
+
+        const addFoodForm = $('addFoodForm');
+        const addFoodFormTitle = $('addFoodFormTitle');
+        const foodNameInput = $('foodNameInput');
+        const exactLunchExtraFields = $('exactLunchExtraFields');
+        const foodAreaInput = $('foodAreaInput');
+        const foodHasUber = $('foodHasUber');
+        const foodHasPanda = $('foodHasPanda');
+        const foodUberUrlInput = $('foodUberUrlInput');
+        const foodPandaUrlInput = $('foodPandaUrlInput');
+        const foodCategoryInput = $('foodCategoryInput');
+        const foodBudgetInput = $('foodBudgetInput');
+        const foodHungerInput = $('foodHungerInput');
+        const foodCravingInput = $('foodCravingInput');
+        const addFoodTags = $('addFoodTags');
+
+        const addDrinkForm = $('addDrinkForm');
+        const addDrinkFormTitle = $('addDrinkFormTitle');
+        const drinkNameInput = $('drinkNameInput');
+        const exactDrinkExtraFields = $('exactDrinkExtraFields');
+        const drinkAreaInput = $('drinkAreaInput');
+        const drinkHotInput = $('drinkHotInput');
+        const drinkNewInput = $('drinkNewInput');
+        const drinkHasUber = $('drinkHasUber');
+        const drinkHasPanda = $('drinkHasPanda');
+        const drinkUberUrlInput = $('drinkUberUrlInput');
+        const drinkPandaUrlInput = $('drinkPandaUrlInput');
+        const drinkStyleInput = $('drinkStyleInput');
+        const drinkBudgetInput = $('drinkBudgetInput');
+
+        const favManageHint = $('favManageHint');
+        const totalListCount = $('totalListCount');
+        const foodListContainer = $('foodListContainer');
+
+        const recFormTitle = $('recFormTitle');
+        const recListSubtitle = $('recListSubtitle');
+        const recommendForm = $('recommendForm');
+        const recNameInput = $('recNameInput');
+        const recCategoryInput = $('recCategoryInput');
+        const recBudgetInput = $('recBudgetInput');
+        const recPlatformInput = $('recPlatformInput');
+        const recUrlInput = $('recUrlInput');
+        const recNoteInput = $('recNoteInput');
+        const recListContainer = $('recListContainer');
+
+        const resultModal = $('resultModal');
+        const resultModalCard = $('resultModalCard');
+        const modalEmojiBox = $('modalEmojiBox');
+        const modalSubtitle = $('modalSubtitle');
+        const modalFoodName = $('modalFoodName');
+        const modalAreaText = $('modalAreaText');
+        const modalFoodTags = $('modalFoodTags');
+        const modalFavBtn = $('modalFavBtn');
+        const modalDrinkDetails = $('modalDrinkDetails');
+        const modalHotDrinksList = $('modalHotDrinksList');
+        const modalNewArrivalBox = $('modalNewArrivalBox');
+        const modalNewArrivalText = $('modalNewArrivalText');
+        const modalPlatformButtons = $('modalPlatformButtons');
+        const copyInviteBtn = $('copyInviteBtn');
+        const modalSpinAgainBtn = $('modalSpinAgainBtn');
+        const modalCloseBtn = $('modalCloseBtn');
+
+        const resetModal = $('resetModal');
+        const cancelResetBtn = $('cancelResetBtn');
+        const confirmResetBtn = $('confirmResetBtn');
+
+        const newArrivalModal = $('newArrivalModal');
+        const closeNewArrivalModalBtn = $('closeNewArrivalModalBtn');
+        const newArrivalForm = $('newArrivalForm');
+        const newArrivalType = $('newArrivalType');
+        const updateExistingDrinkFields = $('updateExistingDrinkFields');
+        const targetDrinkShopSelect = $('targetDrinkShopSelect');
+        const updatedDrinkItemInput = $('updatedDrinkItemInput');
+        const createNewItemFields = $('createNewItemFields');
+        const globalNewNameInput = $('globalNewNameInput');
+        const globalNewExtraInput = $('globalNewExtraInput');
+
+        const toastEl = $('toast');
+        const confettiCanvas = $('confettiCanvas');
+        const confettiCtx = confettiCanvas.getContext('2d');
+
+        /**
+         * ============================================================
+         * 4. 工具函式、安全連結驗證與本機／雲端同步
+         * ============================================================
+         */
+        let toastTimer = null;
+
+        function showToast(msg) {
+            toastEl.textContent = msg;
+            toastEl.classList.remove('opacity-0', 'translate-y-2');
+            toastEl.classList.add('opacity-100', 'translate-y-0');
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toastEl.classList.remove('opacity-100', 'translate-y-0');
+                toastEl.classList.add('opacity-0', 'translate-y-2');
+            }, 2500);
+        }
+
+        function escapeHtml(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        // 只允許安全的 http / https 連結，避免 javascript: 等惡意協定
+        function safeUrl(url) {
+            const raw = String(url || '').trim();
+            if (!raw) return '';
+            try {
+                const parsed = new URL(raw);
+                if (parsed.protocol === 'https:' || parsed.protocol === 'http:') return parsed.href;
+            } catch (e) {
+                return '';
+            }
+            return '';
+        }
+
+        function copyTextFallback(text, successMsg) {
+            try {
+                const textarea = document.createElement('textarea');
+                textarea.value = text;
+                textarea.style.position = 'fixed';
+                textarea.style.opacity = '0';
+                document.body.appendChild(textarea);
+                textarea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textarea);
+                showToast(successMsg || '已複製到剪貼簿！');
+            } catch (err) {
+                console.error('複製失敗:', err);
+                showToast('複製失敗，請手動選取複製');
+            }
+        }
+
+        function getCurrentPoolKey() {
+            if (state.mode === 'fav') return 'fav';
+            return `${state.mode}_${state.subMode[state.mode]}`;
+        }
+
+        function getPoolArray(poolKey) {
+            switch (poolKey) {
+                case 'lunch_broad': return state.lunchBroad;
+                case 'lunch_exact': return state.lunchExact;
+                case 'drink_broad': return state.drinkBroad;
+                case 'drink_exact': return state.drinkExact;
+                default: return [];
+            }
+        }
+
+        function getPoolLabel(poolKey) {
+            const map = {
+                lunch_broad: '午餐大方向',
+                lunch_exact: '午餐精準店家',
+                drink_broad: '手搖大方向',
+                drink_exact: '手搖精準店家'
+            };
+            return map[poolKey] || '清單';
+        }
+
+        // 依項目與指定平台產生 Uber Eats / foodpanda 連結資訊
+        function getPlatformLinks(item) {
+            const cleanName = String(item.name || '').replace(/[（(][^）)]*[）)]/g, '').trim() || item.name;
+            const searchQuery = encodeURIComponent(cleanName);
+            const directUber = safeUrl(item.uberUrl);
+            const directPanda = safeUrl(item.pandaUrl);
+            const platforms = Array.isArray(item.platforms) ? item.platforms : [];
+
+            return {
+                hasUber: platforms.includes('uber') || Boolean(directUber),
+                hasPanda: platforms.includes('panda') || Boolean(directPanda),
+                uberHref: directUber || `https://www.ubereats.com/tw/search?q=${searchQuery}`,
+                pandaHref: directPanda || `https://www.foodpanda.com.tw/restaurants/new?search=${searchQuery}`,
+                uberIsDirect: Boolean(directUber),
+                pandaIsDirect: Boolean(directPanda)
+            };
+        }
+
+        // 「我愛吃的」核心判定函式
+        function makeFavKey(poolKey, itemId) {
+            return `${poolKey}:${itemId}`;
+        }
+
+        function isFavorited(poolKey, itemId) {
+            const key = makeFavKey(poolKey, itemId);
+            return state.favorites.some(f => f.key === key);
+        }
+
+        function toggleFavorite(poolKey, item) {
+            if (!poolKey || !item) return;
+            const key = makeFavKey(poolKey, item.id);
+            const exists = state.favorites.some(f => f.key === key);
+            if (exists) {
+                state.favorites = state.favorites.filter(f => f.key !== key);
+                showToast(`已從「我愛吃的」移除「${item.name}」`);
+            } else {
+                state.favorites.unshift({
+                    key,
+                    pool: poolKey,
+                    id: item.id,
+                    nameSnapshot: item.name,
+                    addedAt: Date.now()
+                });
+                showToast(`已把「${item.name}」加入 ❤️ 我愛吃的！`);
+            }
+            saveUserProfile();
+            updateAll();
+        }
+
+        function resolveFavoriteItems() {
+            const result = [];
+            state.favorites.forEach(fav => {
+                if (state.favScope !== 'all' && fav.pool !== state.favScope) return;
+                const arr = getPoolArray(fav.pool);
+                const found = arr.find(x => x.id === fav.id);
+                if (found) {
+                    result.push({ ...found, _pool: fav.pool, _favKey: fav.key });
+                }
+            });
+            return result;
+        }
+
+        const STORAGE_KEY_V6 = 'kghs_delivery_wheel_v6';
+        const STORAGE_KEY_V5 = 'kghs_delivery_wheel_v5';
+        const LOCAL_RECS_KEY = 'kghs_delivery_recs_v6';
+        const LOCAL_LIVE_KEY = 'kghs_delivery_live_v6';
+
+        async function saveUserProfile() {
+            const payload = {
+                nickname: state.nickname,
+                theme: state.theme,
+                lunchBroad: state.lunchBroad,
+                lunchExact: state.lunchExact,
+                drinkBroad: state.drinkBroad,
+                drinkExact: state.drinkExact,
+                favorites: state.favorites,
+                myRecommendations: state.myRecommendations,
+                history: state.history,
+                dislikes: state.dislikes,
+                customDislikes: state.customDislikes,
+                likedRecIds: state.likedRecIds,
+                selectedPlatform: state.selectedPlatform,
+                updatedAt: Date.now()
+            };
+
+            try {
+                localStorage.setItem(STORAGE_KEY_V6, JSON.stringify(payload));
+            } catch (err) {
+                console.warn('localStorage 寫入失敗:', err);
+            }
+
+            if (cloudReady && db && currentUser) {
+                try {
+                    const userDocRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'profile', 'settings_v6');
+                    await setDoc(userDocRef, payload, { merge: true });
+                } catch (err) {
+                    console.warn('雲端檔案同步失敗:', err);
+                }
+            }
+        }
+
+        function loadLocalState() {
+            try {
+                const rawV6 = localStorage.getItem(STORAGE_KEY_V6);
+                if (rawV6) {
+                    const d = JSON.parse(rawV6);
+                    if (d.nickname) state.nickname = d.nickname;
+                    if (d.theme === 'dark' || d.theme === 'light') state.theme = d.theme;
+                    if (Array.isArray(d.lunchBroad) && d.lunchBroad.length) state.lunchBroad = d.lunchBroad;
+                    if (Array.isArray(d.lunchExact) && d.lunchExact.length) state.lunchExact = d.lunchExact;
+                    if (Array.isArray(d.drinkBroad) && d.drinkBroad.length) state.drinkBroad = d.drinkBroad;
+                    if (Array.isArray(d.drinkExact) && d.drinkExact.length) state.drinkExact = d.drinkExact;
+                    if (Array.isArray(d.favorites)) state.favorites = d.favorites;
+                    if (Array.isArray(d.myRecommendations)) state.myRecommendations = d.myRecommendations;
+                    if (Array.isArray(d.history)) state.history = d.history;
+                    if (Array.isArray(d.dislikes)) state.dislikes = d.dislikes;
+                    if (Array.isArray(d.customDislikes)) state.customDislikes = d.customDislikes;
+                    if (Array.isArray(d.likedRecIds)) state.likedRecIds = d.likedRecIds;
+                    if (['all', 'uber', 'panda', 'both'].includes(d.selectedPlatform)) state.selectedPlatform = d.selectedPlatform;
+                } else {
+                    // 從 v5 無痛繼承個人設定（暱稱、深淺色、忌口），清單則使用乾淨的 v6 雙平台版本
+                    const rawV5 = localStorage.getItem(STORAGE_KEY_V5);
+                    if (rawV5) {
+                        const old = JSON.parse(rawV5);
+                        if (old.nickname) state.nickname = old.nickname;
+                        if (old.theme === 'dark' || old.theme === 'light') state.theme = old.theme;
+                        if (Array.isArray(old.dislikes)) state.dislikes = old.dislikes;
+                        if (Array.isArray(old.customDislikes)) state.customDislikes = old.customDislikes;
+                    }
+                }
+
+                const rawRecs = localStorage.getItem(LOCAL_RECS_KEY);
+                if (rawRecs) {
+                    const parsed = JSON.parse(rawRecs);
+                    if (Array.isArray(parsed)) state.recommendations = parsed;
+                }
+
+                const rawLive = localStorage.getItem(LOCAL_LIVE_KEY);
+                if (rawLive) {
+                    const parsed = JSON.parse(rawLive);
+                    if (Array.isArray(parsed)) state.liveMenuUpdates = parsed;
+                }
+            } catch (err) {
+                console.warn('讀取本機資料失敗:', err);
+            }
+        }
+
+        // 將「同學推薦」自動同步寫入到對應的「精準店家」清單池
+        function syncRecommendationsIntoExactPools() {
+            const allRecs = [...state.recommendations];
+            allRecs.forEach(rec => {
+                if (!rec || !rec.name) return;
+                const isDrink = rec.type === 'drink';
+                const targetPool = isDrink ? state.drinkExact : state.lunchExact;
+                const existing = targetPool.find(x => x.name === rec.name);
+
+                const platformVal = rec.platform || 'both';
+                const platforms = platformVal === 'both' ? ['uber', 'panda'] : [platformVal];
+                const recUrl = safeUrl(rec.url);
+                const uberUrl = recUrl && recUrl.includes('ubereats.com') ? recUrl : '';
+                const pandaUrl = recUrl && recUrl.includes('foodpanda.com') ? recUrl : '';
+
+                if (existing) {
+                    existing.isRecommended = true;
+                    if (!existing.authorName && rec.authorName) existing.authorName = rec.authorName;
+                    if (!existing.recommendNote && rec.note) existing.recommendNote = rec.note;
+                    if (uberUrl && !existing.uberUrl) existing.uberUrl = uberUrl;
+                    if (pandaUrl && !existing.pandaUrl) existing.pandaUrl = pandaUrl;
+                } else {
+                    if (isDrink) {
+                        targetPool.unshift({
+                            id: 'de_rec_' + (rec.id || rec.name),
+                            name: rec.name,
+                            area: '同學推薦精準店家',
+                            styles: ['tea', 'milk'],
+                            budget: rec.budget || '$$ 50-75元',
+                            hotDrinks: [rec.note || '同學推薦必點'],
+                            newArrival: `👩‍🎓 ${rec.authorName || '雄女同學'} 推薦`,
+                            platforms,
+                            uberUrl,
+                            pandaUrl,
+                            recommendNote: rec.note || '',
+                            authorName: rec.authorName || '雄女同學',
+                            isRecommended: true,
+                            excluded: false
+                        });
+                    } else {
+                        targetPool.unshift({
+                            id: 'le_rec_' + (rec.id || rec.name),
+                            name: rec.name,
+                            area: '同學推薦精準店家',
+                            category: CATEGORIES.includes(rec.category) ? rec.category : '便當/飯食',
+                            budget: BUDGETS.includes(rec.budget) ? rec.budget : '$$ 學生日常 (100-180)',
+                            tags: [],
+                            hunger: 'normal',
+                            cravings: [],
+                            platforms,
+                            uberUrl,
+                            pandaUrl,
+                            recommendNote: rec.note || '',
+                            authorName: rec.authorName || '雄女同學',
+                            isRecommended: true,
+                            excluded: false
+                        });
+                    }
+                }
+            });
+        }
+
+        function applyLiveMenuUpdates() {
+            if (!Array.isArray(state.liveMenuUpdates) || state.liveMenuUpdates.length === 0) {
+                liveUpdatesBanner.classList.add('hidden');
+                return;
+            }
+            let latestText = '';
+            const sorted = [...state.liveMenuUpdates].sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+
+            sorted.forEach(upd => {
+                if (upd.type === 'update_drink' && upd.shopName && upd.newArrival) {
+                    const target = state.drinkExact.find(d => d.name === upd.shopName);
+                    if (target) target.newArrival = upd.newArrival;
+                    latestText = `🆕 ${upd.shopName} 新品上市：${upd.newArrival}`;
+                } else if (upd.type === 'new_drink_shop' && upd.name) {
+                    if (!state.drinkExact.some(d => d.name === upd.name)) {
+                        state.drinkExact.unshift({
+                            id: upd.id || ('de_live_' + Date.now()),
+                            name: upd.name,
+                            area: '新上架外送手搖店家',
+                            styles: ['tea', 'milk'],
+                            budget: '$$ 50-75元',
+                            hotDrinks: Array.isArray(upd.hotDrinks) && upd.hotDrinks.length ? upd.hotDrinks : ['人氣招牌飲品'],
+                            newArrival: '全校新上架店家！',
+                            platforms: ['uber', 'panda'],
+                            uberUrl: '',
+                            pandaUrl: '',
+                            isRecommended: false,
+                            excluded: false
+                        });
+                    }
+                    latestText = `🆕 手搖精準店新上架：${upd.name}`;
+                } else if (upd.type === 'new_lunch_shop' && upd.name) {
+                    if (!state.lunchExact.some(f => f.name === upd.name)) {
+                        state.lunchExact.unshift({
+                            id: upd.id || ('le_live_' + Date.now()),
+                            name: upd.name,
+                            area: '新上架外送午餐店家',
+                            category: '便當/飯食',
+                            budget: '$$ 學生日常 (100-180)',
+                            tags: [],
+                            hunger: 'normal',
+                            cravings: [],
+                            platforms: ['uber', 'panda'],
+                            uberUrl: '',
+                            pandaUrl: '',
+                            recommendNote: Array.isArray(upd.hotDrinks) ? upd.hotDrinks.join('、') : '',
+                            isRecommended: false,
+                            excluded: false
+                        });
+                    }
+                    latestText = `🆕 午餐精準店新上架：${upd.name}`;
+                }
+            });
+
+            if (latestText) {
+                liveUpdatesText.textContent = latestText;
+                liveUpdatesBanner.classList.remove('hidden');
+            }
+        }
+
+        async function initCloud() {
+            if (!firebaseConfig) {
+                syncStatusText.textContent = '本機自動記憶模式';
+                userIdDisplay.textContent = 'local-' + appId;
+                return;
+            }
+            try {
+                const app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+
+                currentUser = auth.currentUser;
+                cloudReady = Boolean(currentUser);
+
+                if (cloudReady) {
+                    syncStatusText.textContent = '☁️ 雲端即時同步中';
+                    userIdDisplay.textContent = currentUser.uid;
+
+                    const userDocRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'profile', 'settings_v6');
+                    const snap = await getDoc(userDocRef);
+                    if (snap.exists()) {
+                        const d = snap.data();
+                        if (d.nickname) state.nickname = d.nickname;
+                        if (d.theme === 'dark' || d.theme === 'light') state.theme = d.theme;
+                        if (Array.isArray(d.lunchBroad) && d.lunchBroad.length) state.lunchBroad = d.lunchBroad;
+                        if (Array.isArray(d.lunchExact) && d.lunchExact.length) state.lunchExact = d.lunchExact;
+                        if (Array.isArray(d.drinkBroad) && d.drinkBroad.length) state.drinkBroad = d.drinkBroad;
+                        if (Array.isArray(d.drinkExact) && d.drinkExact.length) state.drinkExact = d.drinkExact;
+                        if (Array.isArray(d.favorites)) state.favorites = d.favorites;
+                        if (Array.isArray(d.myRecommendations)) state.myRecommendations = d.myRecommendations;
+                        if (Array.isArray(d.history)) state.history = d.history;
+                        if (Array.isArray(d.dislikes)) state.dislikes = d.dislikes;
+                        if (Array.isArray(d.customDislikes)) state.customDislikes = d.customDislikes;
+                        if (Array.isArray(d.likedRecIds)) state.likedRecIds = d.likedRecIds;
+                        if (['all', 'uber', 'panda', 'both'].includes(d.selectedPlatform)) state.selectedPlatform = d.selectedPlatform;
+                        applyTheme(state.theme);
+                        profileNameBadge.textContent = state.nickname;
+                    }
+
+                    const recsCol = collection(db, 'artifacts', appId, 'public', 'data', 'recommendations_v6');
+                    onSnapshot(recsCol, (snapshot) => {
+                        const cloudRecs = [];
+                        snapshot.forEach(docSnap => cloudRecs.push({ id: docSnap.id, ...docSnap.data() }));
+                        state.recommendations = cloudRecs;
+                        syncRecommendationsIntoExactPools();
+                        updateAll();
+                    }, err => console.warn('監聽推薦失敗:', err));
+
+                    const liveCol = collection(db, 'artifacts', appId, 'public', 'data', 'liveMenuUpdates_v6');
+                    onSnapshot(liveCol, (snapshot) => {
+                        const updates = [];
+                        snapshot.forEach(docSnap => updates.push({ id: docSnap.id, ...docSnap.data() }));
+                        state.liveMenuUpdates = updates;
+                        applyLiveMenuUpdates();
+                        updateAll();
+                    }, err => console.warn('監聽新品失敗:', err));
+                }
+            } catch (err) {
+                console.warn('Firebase 初始化失敗，切換為本機模式:', err);
+                syncStatusText.textContent = '本機自動記憶模式';
+                userIdDisplay.textContent = 'local-mode';
+            }
+        }
+
+        /**
+         * ============================================================
+         * 5. 主題、主模式與子分區切換 (Theme & Mode Switching)
+         * ============================================================
+         */
+        function applyTheme(theme) {
+            state.theme = theme;
+            const htmlEl = document.documentElement;
+            if (theme === 'dark') {
+                htmlEl.classList.add('dark');
+                htmlEl.classList.remove('light');
+                themeIcon.textContent = '☀️';
+                themeText.textContent = '淺色模式';
+            } else {
+                htmlEl.classList.remove('dark');
+                htmlEl.classList.add('light');
+                themeIcon.textContent = '🌙';
+                themeText.textContent = '深色模式';
+            }
+            drawWheel();
+        }
+
+        function refreshModeButtons() {
+            const m = state.mode;
+            const inactiveMain = 'py-3 px-2 sm:px-4 rounded-xl text-xs sm:text-sm font-black transition-all flex items-center justify-center gap-1.5 text-slate-500 dark:text-slate-400 hover:bg-orange-50 dark:hover:bg-slate-800 active:scale-95';
+
+            modeLunchBtn.className = m === 'lunch'
+                ? 'py-3 px-2 sm:px-4 rounded-xl text-xs sm:text-sm font-black transition-all flex items-center justify-center gap-1.5 bg-gradient-to-r from-brand-500 to-orange-500 text-white shadow-md shadow-brand-500/25 active:scale-95'
+                : inactiveMain;
+            modeDrinkBtn.className = m === 'drink'
+                ? 'py-3 px-2 sm:px-4 rounded-xl text-xs sm:text-sm font-black transition-all flex items-center justify-center gap-1.5 bg-gradient-to-r from-amber-500 to-orange-500 text-white shadow-md shadow-amber-500/25 active:scale-95'
+                : inactiveMain;
+            modeFavBtn.className = m === 'fav'
+                ? 'py-3 px-2 sm:px-4 rounded-xl text-xs sm:text-sm font-black transition-all flex items-center justify-center gap-1.5 bg-gradient-to-r from-rose-500 to-pink-500 text-white shadow-md shadow-rose-500/25 active:scale-95'
+                : inactiveMain;
+
+            // 子分區列顯示控制
+            if (m === 'fav') {
+                subModeBar.classList.add('hidden');
+                platformFilterBox.classList.add('hidden');
+                lunchFilterSection.classList.add('hidden');
+                drinkFilterSection.classList.add('hidden');
+                favFilterSection.classList.remove('hidden');
+                addFoodForm.classList.add('hidden');
+                addDrinkForm.classList.add('hidden');
+                favManageHint.classList.remove('hidden');
+
+                filterSectionTitle.innerHTML = '<span>❤️</span> 我的最愛專屬轉盤篩選';
+                myListHeading.textContent = '我愛吃的清單';
+                myListSubheading.textContent = '跨區收藏的所有品項與精準店家都在這裡';
+                spinBtnText.textContent = '幫我決定我愛吃的！';
+                spinBtn.className = 'w-full max-w-xs py-4 px-6 rounded-2xl bg-gradient-to-r from-rose-500 to-pink-500 hover:from-rose-600 hover:to-pink-600 disabled:from-slate-300 disabled:to-slate-300 dark:disabled:from-slate-700 dark:disabled:to-slate-700 text-white font-black text-base sm:text-lg shadow-lg shadow-rose-500/30 disabled:shadow-none transition-all active:scale-95 flex items-center justify-center gap-2 cursor-pointer disabled:cursor-not-allowed';
+                pointerShape.setAttribute('fill', '#f43f5e');
+            } else {
+                const sub = state.subMode[m];
+                const isExact = sub === 'exact';
+                subModeBar.classList.remove('hidden');
+                favFilterSection.classList.add('hidden');
+                favManageHint.classList.add('hidden');
+
+                const activeSubColor = m === 'drink'
+                    ? 'bg-amber-500 text-white shadow-sm'
+                    : 'bg-slate-900 dark:bg-brand-500 text-white shadow-sm';
+                const inactiveSub = 'text-slate-600 dark:text-slate-300 hover:bg-white/70 dark:hover:bg-slate-800';
+
+                subBroadBtn.className = `py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-1.5 active:scale-95 ${!isExact ? activeSubColor : inactiveSub}`;
+                subExactBtn.className = `py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-1.5 active:scale-95 ${isExact ? activeSubColor : inactiveSub}`;
+
+                platformFilterBox.classList.toggle('hidden', !isExact);
+
+                if (m === 'lunch') {
+                    subBroadLabel.textContent = '大方向（純品項・無店名）';
+                    subExactLabel.textContent = '精準店家（Uber / panda）';
+                    lunchFilterSection.classList.remove('hidden');
+                    drinkFilterSection.classList.add('hidden');
+                    addFoodForm.classList.remove('hidden');
+                    addDrinkForm.classList.add('hidden');
+                    exactLunchExtraFields.classList.toggle('hidden', !isExact);
+
+                    filterSectionTitle.innerHTML = isExact
+                        ? '<span>📍</span> 午餐精準店家｜平台與條件篩選'
+                        : '<span>🧭</span> 午餐大方向｜飢餓度與忌口篩選';
+                    myListHeading.textContent = isExact ? '午餐精準店家（同步 Uber / foodpanda）' : '午餐大方向（純品項・無店名）';
+                    myListSubheading.textContent = isExact
+                        ? '含同學推薦店家與雄女周邊直連外送連結'
+                        : '只列單一品項，已移除「雞排+手搖」等跨店組合';
+                    addFoodFormTitle.textContent = isExact
+                        ? '＋ 新增午餐精準店家（同步平台連結）'
+                        : '＋ 新增午餐大方向（純單一品項，勿填店名）';
+                    foodNameInput.placeholder = isExact
+                        ? '例如：正忠排骨飯（前金店）'
+                        : '例如：香菇雞肉粥（單一品項）';
+                    spinBtnText.textContent = isExact ? '幫我抽精準午餐店家！' : '幫我決定午餐大方向！';
+                    spinBtn.className = 'w-full max-w-xs py-4 px-6 rounded-2xl bg-gradient-to-r from-brand-500 to-orange-500 hover:from-brand-600 hover:to-orange-600 disabled:from-slate-300 disabled:to-slate-300 dark:disabled:from-slate-700 dark:disabled:to-slate-700 text-white font-black text-base sm:text-lg shadow-lg shadow-brand-500/30 disabled:shadow-none transition-all active:scale-95 flex items-center justify-center gap-2 cursor-pointer disabled:cursor-not-allowed';
+                    pointerShape.setAttribute('fill', '#f95738');
+                } else {
+                    subBroadLabel.textContent = '大方向（純飲品・無店名）';
+                    subExactLabel.textContent = '精準店家（Uber / panda）';
+                    lunchFilterSection.classList.add('hidden');
+                    drinkFilterSection.classList.remove('hidden');
+                    addFoodForm.classList.add('hidden');
+                    addDrinkForm.classList.remove('hidden');
+                    exactDrinkExtraFields.classList.toggle('hidden', !isExact);
+
+                    filterSectionTitle.innerHTML = isExact
+                        ? '<span>📍</span> 手搖精準店家｜平台與風味篩選'
+                        : '<span>🧭</span> 手搖大方向｜飲品風味篩選';
+                    myListHeading.textContent = isExact ? '手搖精準店家（同步 Uber / foodpanda）' : '手搖大方向（純飲品・無店名）';
+                    myListSubheading.textContent = isExact
+                        ? '含熱門必點、季節新品與同學推薦店家'
+                        : '不知道喝哪家？先抽今天想喝什麼飲料品項！';
+                    addDrinkFormTitle.textContent = isExact
+                        ? '＋ 新增手搖精準店家（附推薦與平台）'
+                        : '＋ 新增手搖大方向（純飲品，勿填店名）';
+                    drinkNameInput.placeholder = isExact
+                        ? '例如：清心福全（鹽埕店）'
+                        : '例如：黑糖珍珠鮮奶';
+                    spinBtnText.textContent = isExact ? '幫我抽精準手搖店家！' : '幫我決定想喝什麼飲品！';
+                    spinBtn.className = 'w-full max-w-xs py-4 px-6 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 disabled:from-slate-300 disabled:to-slate-300 dark:disabled:from-slate-700 dark:disabled:to-slate-700 text-white font-black text-base sm:text-lg shadow-lg shadow-amber-500/30 disabled:shadow-none transition-all active:scale-95 flex items-center justify-center gap-2 cursor-pointer disabled:cursor-not-allowed';
+                    pointerShape.setAttribute('fill', '#f59e0b');
+                }
+            }
+        }
+
+        function switchRightTab(tab) {
+            state.activeRightTab = tab;
+            const activeCls = 'py-2 px-2 rounded-xl text-xs font-bold transition-all bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm';
+            const inactiveCls = 'py-2 px-2 rounded-xl text-xs font-bold transition-all text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200';
+
+            tabMyList.className = tab === 'myList' ? activeCls : inactiveCls;
+            tabRecLunch.className = (tab === 'recLunch' ? activeCls : inactiveCls) + ' flex items-center justify-center gap-1';
+            tabRecDrink.className = (tab === 'recDrink' ? activeCls : inactiveCls) + ' flex items-center justify-center gap-1';
+
+            if (tab === 'myList') {
+                myListPanel.classList.remove('hidden');
+                recommendPanel.classList.add('hidden');
+            } else {
+                myListPanel.classList.add('hidden');
+                recommendPanel.classList.remove('hidden');
+                setupRecommendFormOptions(tab === 'recDrink' ? 'drink' : 'lunch');
+                renderRecommendations();
+            }
+        }
+
+        function setupRecommendFormOptions(recType) {
+            if (recType === 'drink') {
+                recFormTitle.textContent = '🧋 推薦精準手搖店家（同步至「手搖精準店家」區）';
+                recNameInput.placeholder = '請輸入精準飲料店名（例：一沐日 高雄店）';
+                recNoteInput.placeholder = '必點飲品、甜度冰塊與理由（例：粉粿桂花檸檬超讚！）';
+                recListSubtitle.textContent = '已同步到「手搖精準店家」區';
+                recCategoryInput.innerHTML = DRINK_STYLES.filter(s => s.key !== '全部')
+                    .map(s => `<option value="${escapeHtml(s.label)}">${escapeHtml(s.label)}</option>`).join('');
+                recBudgetInput.innerHTML = DRINK_BUDGETS.filter(b => b !== '全部')
+                    .map(b => `<option value="${escapeHtml(b)}">${escapeHtml(b)}</option>`).join('');
+            } else {
+                recFormTitle.textContent = '🍱 推薦精準午餐店家（同步至「午餐精準店家」區）';
+                recNameInput.placeholder = '請輸入精準店名（例：一品鴨莊 鹽埕店）';
+                recNoteInput.placeholder = '推薦必點與理由（例：烤鴨三寶飯超划算！）';
+                recListSubtitle.textContent = '已同步到「午餐精準店家」區';
+                recCategoryInput.innerHTML = CATEGORIES.filter(c => c !== '全部')
+                    .map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+                recBudgetInput.innerHTML = BUDGETS.filter(b => b !== '全部')
+                    .map(b => `<option value="${escapeHtml(b)}">${escapeHtml(b)}</option>`).join('');
+            }
+        }
+
+        /**
+         * ============================================================
+         * 6. 篩選邏輯與介面渲染 (Filter & UI Rendering)
+         * ============================================================
+         */
+        function matchesPlatformFilter(item) {
+            if (state.selectedPlatform === 'all') return true;
+            const links = getPlatformLinks(item);
+            if (state.selectedPlatform === 'uber') return links.hasUber;
+            if (state.selectedPlatform === 'panda') return links.hasPanda;
+            if (state.selectedPlatform === 'both') return links.hasUber && links.hasPanda;
+            return true;
+        }
+
+        function getFilteredItems() {
+            const poolKey = getCurrentPoolKey();
+
+            if (poolKey === 'fav') {
+                return resolveFavoriteItems().filter(item => !item.excluded);
+            }
+
+            const base = getPoolArray(poolKey);
+            const isExact = poolKey.endsWith('_exact');
+
+            if (state.mode === 'drink') {
+                return base.filter(item => {
+                    if (item.excluded) return false;
+                    if (isExact && !matchesPlatformFilter(item)) return false;
+                    if (isExact && state.onlyRecommended && !item.isRecommended) return false;
+                    if (state.selectedDrinkStyle !== '全部' && !(item.styles || []).includes(state.selectedDrinkStyle)) return false;
+                    if (state.selectedDrinkBudget !== '全部' && item.budget !== state.selectedDrinkBudget) return false;
+                    return true;
+                });
+            }
+
+            return base.filter(item => {
+                if (item.excluded) return false;
+                if (isExact && !matchesPlatformFilter(item)) return false;
+                if (isExact && state.onlyRecommended && !item.isRecommended) return false;
+                if (state.selectedHunger !== '全部' && item.hunger !== state.selectedHunger) return false;
+                if (state.selectedCraving !== '全部' && !(item.cravings || []).includes(state.selectedCraving)) return false;
+                if (state.selectedCategory !== '全部' && item.category !== state.selectedCategory) return false;
+                if (state.selectedBudget !== '全部' && item.budget !== state.selectedBudget) return false;
+
+                // 忌口標籤與自訂關鍵字過濾
+                const tags = item.tags || [];
+                for (const dk of state.dislikes) {
+                    if (tags.includes(dk)) return false;
+                }
+                const lowerName = (item.name || '').toLowerCase();
+                for (const kw of state.customDislikes) {
+                    if (kw && lowerName.includes(kw.toLowerCase())) return false;
+                }
+                return true;
+            });
+        }
+
+        function createPillButton(label, isActive, onClick, activeCls = 'bg-brand-500 text-white shadow-sm shadow-brand-500/25') {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.textContent = label;
+            btn.className = `px-3 py-1.5 rounded-xl text-xs font-bold transition-all active:scale-95 ${
+                isActive
+                    ? activeCls
+                    : 'bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300'
+            }`;
+            btn.addEventListener('click', () => {
+                if (state.isSpinning) return;
+                onClick();
+            });
+            return btn;
+        }
+
+        function renderFilters() {
+            // 外送平台篩選器
+            platformFilters.innerHTML = '';
+            PLATFORM_OPTIONS.forEach(opt => {
+                const colorCls = opt.key === 'uber'
+                    ? 'bg-emerald-600 text-white shadow-sm'
+                    : opt.key === 'panda'
+                        ? 'bg-pink-600 text-white shadow-sm'
+                        : opt.key === 'both'
+                            ? 'bg-indigo-600 text-white shadow-sm'
+                            : 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 shadow-sm';
+                platformFilters.appendChild(
+                    createPillButton(opt.label, state.selectedPlatform === opt.key, () => {
+                        state.selectedPlatform = opt.key;
+                        saveUserProfile();
+                        updateAll();
+                    }, colorCls)
+                );
+            });
+            onlyRecommendedToggle.checked = state.onlyRecommended;
+
+            // 我愛吃的範圍篩選
+            favScopeFilters.innerHTML = '';
+            FAV_SCOPE_OPTIONS.forEach(opt => {
+                favScopeFilters.appendChild(
+                    createPillButton(opt.label, state.favScope === opt.key, () => {
+                        state.favScope = opt.key;
+                        updateAll();
+                    }, 'bg-rose-500 text-white shadow-sm shadow-rose-500/25')
+                );
+            });
+
+            // 飢餓度
+            hungerFilters.innerHTML = '';
+            HUNGER_OPTIONS.forEach(opt => {
+                hungerFilters.appendChild(
+                    createPillButton(opt.label, state.selectedHunger === opt.key, () => {
+                        state.selectedHunger = opt.key;
+                        updateAll();
+                    })
+                );
+            });
+
+            // 特別想吃
+            cravingFilters.innerHTML = '';
+            CRAVING_OPTIONS.forEach(opt => {
+                cravingFilters.appendChild(
+                    createPillButton(opt.label, state.selectedCraving === opt.key, () => {
+                        state.selectedCraving = opt.key;
+                        updateAll();
+                    }, 'bg-emerald-500 text-white shadow-sm shadow-emerald-500/25')
+                );
+            });
+
+            // 餐點類型
+            categoryFilters.innerHTML = '';
+            CATEGORIES.forEach(cat => {
+                categoryFilters.appendChild(
+                    createPillButton(cat, state.selectedCategory === cat, () => {
+                        state.selectedCategory = cat;
+                        updateAll();
+                    })
+                );
+            });
+
+            // 預算
+            budgetFilters.innerHTML = '';
+            BUDGETS.forEach(b => {
+                budgetFilters.appendChild(
+                    createPillButton(b, state.selectedBudget === b, () => {
+                        state.selectedBudget = b;
+                        updateAll();
+                    }, 'bg-orange-500 text-white shadow-sm shadow-orange-500/25')
+                );
+            });
+
+            // 忌口
+            dislikeFilters.innerHTML = '';
+            DISLIKE_OPTIONS.forEach(opt => {
+                const isSelected = state.dislikes.includes(opt.key);
+                dislikeFilters.appendChild(
+                    createPillButton(opt.label, isSelected, () => {
+                        if (isSelected) state.dislikes = state.dislikes.filter(k => k !== opt.key);
+                        else state.dislikes.push(opt.key);
+                        saveUserProfile();
+                        updateAll();
+                    }, 'bg-rose-500 text-white shadow-sm shadow-rose-500/25')
+                );
+            });
+
+            customDislikeTags.innerHTML = '';
+            state.customDislikes.forEach(kw => {
+                const tag = document.createElement('span');
+                tag.className = 'inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-rose-50 dark:bg-rose-500/15 text-rose-600 dark:text-rose-300 text-xs font-bold border border-rose-200/70 dark:border-rose-500/30';
+                tag.innerHTML = `<span>🚫 ${escapeHtml(kw)}</span>`;
+                const rm = document.createElement('button');
+                rm.type = 'button';
+                rm.className = 'hover:text-rose-800 dark:hover:text-white ml-0.5';
+                rm.textContent = '✕';
+                rm.addEventListener('click', () => {
+                    state.customDislikes = state.customDislikes.filter(x => x !== kw);
+                    saveUserProfile();
+                    updateAll();
+                });
+                tag.appendChild(rm);
+                customDislikeTags.appendChild(tag);
+            });
+
+            // 手搖飲風味
+            drinkStyleFilters.innerHTML = '';
+            DRINK_STYLES.forEach(opt => {
+                drinkStyleFilters.appendChild(
+                    createPillButton(opt.label, state.selectedDrinkStyle === opt.key, () => {
+                        state.selectedDrinkStyle = opt.key;
+                        updateAll();
+                    }, 'bg-amber-500 text-white shadow-sm shadow-amber-500/25')
+                );
+            });
+
+            // 手搖飲預算
+            drinkBudgetFilters.innerHTML = '';
+            DRINK_BUDGETS.forEach(b => {
+                drinkBudgetFilters.appendChild(
+                    createPillButton(b, state.selectedDrinkBudget === b, () => {
+                        state.selectedDrinkBudget = b;
+                        updateAll();
+                    }, 'bg-orange-500 text-white shadow-sm shadow-orange-500/25')
+                );
+            });
+        }
+
+        function renderPlatformBadgesHtml(item) {
+            const links = getPlatformLinks(item);
+            const parts = [];
+            if (links.hasUber) {
+                parts.push(`<a href="${escapeHtml(links.uberHref)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-500/30 text-[10px] font-bold transition-colors">🟢 Uber${links.uberIsDirect ? ' 直連' : ''} ↗</a>`);
+            }
+            if (links.hasPanda) {
+                parts.push(`<a href="${escapeHtml(links.pandaHref)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-pink-50 hover:bg-pink-100 dark:bg-pink-500/15 text-pink-700 dark:text-pink-300 border border-pink-200/70 dark:border-pink-500/30 text-[10px] font-bold transition-colors">🐼 panda${links.pandaIsDirect ? ' 直連' : ''} ↗</a>`);
+            }
+            return parts.join('');
+        }
+
+        function renderMyList() {
+            const poolKey = getCurrentPoolKey();
+            const isFavMode = poolKey === 'fav';
+            const kw = state.searchKeyword.trim().toLowerCase();
+
+            let displayItems = [];
+            if (isFavMode) {
+                displayItems = resolveFavoriteItems();
+            } else {
+                const isExact = poolKey.endsWith('_exact');
+                displayItems = getPoolArray(poolKey)
+                    .map(x => ({ ...x, _pool: poolKey }))
+                    .filter(item => {
+                        if (isExact && !matchesPlatformFilter(item)) return false;
+                        if (isExact && state.onlyRecommended && !item.isRecommended) return false;
+                        return true;
+                    });
+            }
+
+            if (kw) {
+                displayItems = displayItems.filter(item =>
+                    (item.name || '').toLowerCase().includes(kw) ||
+                    (item.area || '').toLowerCase().includes(kw) ||
+                    (item.recommendNote || '').toLowerCase().includes(kw)
+                );
+            }
+
+            totalListCount.textContent = isFavMode
+                ? `我愛吃的共 ${displayItems.length} 項`
+                : `共 ${displayItems.length} 項${poolKey.endsWith('_exact') ? '精準店家' : '品項'}`;
+
+            foodListContainer.innerHTML = '';
+
+            if (displayItems.length === 0) {
+                foodListContainer.innerHTML = isFavMode
+                    ? '<p class="text-center text-xs text-slate-400 py-8">還沒有符合的「我愛吃的」項目，快去點 ❤️ 收藏吧！</p>'
+                    : '<p class="text-center text-xs text-slate-400 py-8">找不到符合目前平台／關鍵字的項目，試試切換篩選或新增名單！</p>';
+                return;
+            }
+
+            displayItems.forEach(item => {
+                const itemPool = item._pool;
+                const isExact = itemPool.endsWith('_exact');
+                const isDrink = itemPool.startsWith('drink_');
+                const fav = isFavorited(itemPool, item.id);
+
+                const card = document.createElement('div');
+                card.className = `p-3 rounded-2xl border transition-all flex items-start justify-between gap-2 ${
+                    item.excluded
+                        ? 'bg-slate-50/70 dark:bg-slate-800/30 border-slate-200/70 dark:border-slate-800 opacity-60'
+                        : 'bg-white dark:bg-slate-900/60 border-orange-100/90 dark:border-slate-800 hover:border-brand-300 dark:hover:border-slate-700'
+                }`;
+
+                const info = document.createElement('div');
+                info.className = 'min-w-0 flex-1 space-y-1';
+
+                const badges = [];
+                if (isFavMode) {
+                    badges.push(`<span class="text-[10px] px-1.5 py-0.5 rounded-full bg-rose-50 dark:bg-rose-500/15 text-rose-600 dark:text-rose-300 font-bold">${escapeHtml(getPoolLabel(itemPool))}</span>`);
+                }
+                if (item.isRecommended) {
+                    badges.push(`<span class="text-[10px] px-1.5 py-0.5 rounded-full bg-amber-100 dark:bg-amber-500/20 text-amber-800 dark:text-amber-300 font-bold">🌟 同學推薦</span>`);
+                }
+                if (item.budget) {
+                    badges.push(`<span class="text-[10px] px-1.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-semibold">${escapeHtml(item.budget)}</span>`);
+                }
+                if (!isDrink && item.category) {
+                    badges.push(`<span class="text-[10px] px-1.5 py-0.5 rounded-full bg-orange-50 dark:bg-slate-800 text-brand-600 dark:text-brand-300 font-semibold">${escapeHtml(item.category)}</span>`);
+                }
+
+                let extraHtml = '';
+                if (isExact && item.area) {
+                    extraHtml += `<p class="text-[11px] text-slate-500 dark:text-slate-400 truncate">📍 ${escapeHtml(item.area)}</p>`;
+                }
+                if (isExact && isDrink) {
+                    const hotTxt = (item.hotDrinks || []).slice(0, 2).join('、');
+                    if (hotTxt) extraHtml += `<p class="text-[11px] text-slate-500 dark:text-slate-400 truncate">🔥 必點：${escapeHtml(hotTxt)}</p>`;
+                    if (item.newArrival) extraHtml += `<p class="text-[11px] text-emerald-600 dark:text-emerald-400 font-semibold truncate">✨ ${escapeHtml(item.newArrival)}</p>`;
+                } else if (isExact && item.recommendNote) {
+                    extraHtml += `<p class="text-[11px] text-slate-500 dark:text-slate-400 truncate">💬 ${escapeHtml(item.recommendNote)}</p>`;
+                }
+                if (isExact) {
+                    extraHtml += `<div class="flex flex-wrap gap-1.5 pt-0.5">${renderPlatformBadgesHtml(item)}</div>`;
+                }
+
+                info.innerHTML = `
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                        <span class="font-bold text-sm text-slate-800 dark:text-slate-100 ${item.excluded ? 'line-through' : ''}">${escapeHtml(item.name)}</span>
+                        ${badges.join('')}
+                    </div>
+                    ${extraHtml}
+                `;
+
+                const actions = document.createElement('div');
+                actions.className = 'flex flex-col items-end gap-1 shrink-0';
+
+                const topRow = document.createElement('div');
+                topRow.className = 'flex items-center gap-1';
+
+                // ❤️ 加入／取消「我愛吃的」
+                const favBtn = document.createElement('button');
+                favBtn.type = 'button';
+                favBtn.title = fav ? '從我愛吃的移除' : '加入我愛吃的';
+                favBtn.className = `w-7 h-7 rounded-lg flex items-center justify-center text-sm transition-all active:scale-90 ${
+                    fav
+                        ? 'bg-rose-50 dark:bg-rose-500/20 border border-rose-200 dark:border-rose-500/30'
+                        : 'bg-slate-100 hover:bg-rose-50 dark:bg-slate-800 dark:hover:bg-rose-500/15'
+                }`;
+                favBtn.textContent = fav ? '❤️' : '🤍';
+                favBtn.addEventListener('click', () => {
+                    const realArr = getPoolArray(itemPool);
+                    const realObj = realArr.find(x => x.id === item.id) || item;
+                    toggleFavorite(itemPool, realObj);
+                });
+                topRow.appendChild(favBtn);
+
+                if (isExact && isDrink && !isFavMode) {
+                    const quickNewBtn = document.createElement('button');
+                    quickNewBtn.type = 'button';
+                    quickNewBtn.className = 'px-2 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[10px] font-bold transition-colors';
+                    quickNewBtn.textContent = '✨新品';
+                    quickNewBtn.addEventListener('click', () => openNewArrivalModal(item.name));
+                    topRow.appendChild(quickNewBtn);
+                }
+
+                actions.appendChild(topRow);
+
+                if (!isFavMode) {
+                    const bottomRow = document.createElement('div');
+                    bottomRow.className = 'flex items-center gap-1';
+
+                    const excludeBtn = document.createElement('button');
+                    excludeBtn.type = 'button';
+                    excludeBtn.className = item.excluded
+                        ? 'px-2 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[10px] font-bold'
+                        : 'px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 text-[10px] font-bold';
+                    excludeBtn.textContent = item.excluded ? '恢復' : '排除';
+                    excludeBtn.addEventListener('click', () => {
+                        const target = getPoolArray(itemPool).find(x => x.id === item.id);
+                        if (!target) return;
+                        target.excluded = !target.excluded;
+                        saveUserProfile();
+                        updateAll();
+                    });
+
+                    const delBtn = document.createElement('button');
+                    delBtn.type = 'button';
+                    delBtn.className = 'px-1.5 py-1 rounded-lg text-slate-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-500/15 text-xs';
+                    delBtn.textContent = '🗑';
+                    delBtn.addEventListener('click', () => {
+                        const key = makeFavKey(itemPool, item.id);
+                        if (itemPool === 'lunch_broad') state.lunchBroad = state.lunchBroad.filter(x => x.id !== item.id);
+                        else if (itemPool === 'lunch_exact') state.lunchExact = state.lunchExact.filter(x => x.id !== item.id);
+                        else if (itemPool === 'drink_broad') state.drinkBroad = state.drinkBroad.filter(x => x.id !== item.id);
+                        else if (itemPool === 'drink_exact') state.drinkExact = state.drinkExact.filter(x => x.id !== item.id);
+                        state.favorites = state.favorites.filter(f => f.key !== key);
+                        saveUserProfile();
+                        updateAll();
+                        showToast(`已移除「${item.name}」`);
+                    });
+
+                    bottomRow.appendChild(excludeBtn);
+                    bottomRow.appendChild(delBtn);
+                    actions.appendChild(bottomRow);
+                }
+
+                card.appendChild(info);
+                card.appendChild(actions);
+                foodListContainer.appendChild(card);
+            });
+        }
+
+        function renderHistory() {
+            historyList.innerHTML = '';
+            if (state.history.length === 0) {
+                historyList.innerHTML = '<li class="text-xs text-slate-400 dark:text-slate-500 py-3 text-center">還沒有抽籤紀錄，快按下轉盤試試手氣！</li>';
+                return;
+            }
+            state.history.slice(0, 8).forEach(entry => {
+                const li = document.createElement('li');
+                li.className = 'flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-2xl bg-orange-50/50 dark:bg-slate-800/50 border border-orange-100/70 dark:border-slate-800 text-xs';
+                const icon = entry.pool?.startsWith('drink') ? '🧋' : '🍱';
+                const tag = entry.pool ? getPoolLabel(entry.pool) : '';
+                li.innerHTML = `
+                    <div class="flex items-center gap-2 min-w-0">
+                        <span>${icon}</span>
+                        <span class="font-bold text-slate-800 dark:text-slate-100 truncate">${escapeHtml(entry.name)}</span>
+                        ${tag ? `<span class="hidden sm:inline text-[10px] px-1.5 py-0.5 rounded-md bg-white dark:bg-slate-900 text-slate-400 shrink-0">${escapeHtml(tag)}</span>` : ''}
+                    </div>
+                    <span class="text-[11px] text-slate-400 shrink-0">${escapeHtml(entry.time)}</span>
+                `;
+                historyList.appendChild(li);
+            });
+        }
+
+        function renderRecommendations() {
+            const allRecs = [...STARTER_RECOMMENDATIONS, ...state.recommendations];
+            const lunchRecs = allRecs.filter(r => (r.type || 'lunch') === 'lunch');
+            const drinkRecs = allRecs.filter(r => r.type === 'drink');
+
+            recLunchCountBadge.textContent = lunchRecs.length;
+            recDrinkCountBadge.textContent = drinkRecs.length;
+
+            if (state.activeRightTab === 'myList') return;
+
+            const currentType = state.activeRightTab === 'recDrink' ? 'drink' : 'lunch';
+            const exactPoolKey = currentType === 'drink' ? 'drink_exact' : 'lunch_exact';
+            const list = (currentType === 'drink' ? drinkRecs : lunchRecs)
+                .sort((a, b) => (b.likes || 0) - (a.likes || 0) || (b.createdAt || 0) - (a.createdAt || 0));
+
+            recListContainer.innerHTML = '';
+            list.forEach(rec => {
+                const isLiked = state.likedRecIds.includes(rec.id);
+                const exactPool = getPoolArray(exactPoolKey);
+                const linkedItem = exactPool.find(x => (rec.exactId && x.id === rec.exactId) || x.name === rec.name);
+                const isFav = linkedItem ? isFavorited(exactPoolKey, linkedItem.id) : false;
+
+                const platBadge = rec.platform === 'uber'
+                    ? '🟢 Uber Eats'
+                    : rec.platform === 'panda'
+                        ? '🐼 foodpanda'
+                        : '✨ 雙平台皆有';
+
+                const card = document.createElement('div');
+                card.className = 'p-3.5 rounded-2xl bg-slate-50/80 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70 space-y-2';
+
+                card.innerHTML = `
+                    <div class="flex items-start justify-between gap-2">
+                        <div class="min-w-0">
+                            <h4 class="font-bold text-sm text-slate-800 dark:text-slate-100 truncate">${escapeHtml(rec.name)}</h4>
+                            <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">${escapeHtml(rec.category || '')} · ${escapeHtml(rec.budget || '')} · <span class="font-bold">${platBadge}</span></p>
+                        </div>
+                        <span class="text-[10px] px-2 py-0.5 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400 shrink-0">
+                            👩‍🎓 ${escapeHtml(rec.authorName || '雄女同學')}
+                        </span>
+                    </div>
+                    <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">「${escapeHtml(rec.note || '')}」</p>
+                    <p class="text-[10px] font-bold text-emerald-600 dark:text-emerald-400">📍 已同步至「${currentType === 'drink' ? '手搖精準店家' : '午餐精準店家'}」區</p>
+                `;
+
+                const footer = document.createElement('div');
+                footer.className = 'flex items-center justify-between gap-2 pt-1 flex-wrap';
+
+                const leftBtns = document.createElement('div');
+                leftBtns.className = 'flex items-center gap-1.5';
+
+                const likeBtn = document.createElement('button');
+                likeBtn.type = 'button';
+                likeBtn.className = `px-2.5 py-1 rounded-xl text-xs font-bold transition-all active:scale-95 flex items-center gap-1 ${
+                    isLiked ? 'bg-amber-500 text-white' : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700'
+                }`;
+                likeBtn.innerHTML = `<span>👍</span><span>${rec.likes || 0}</span>`;
+                likeBtn.addEventListener('click', async () => {
+                    if (isLiked) {
+                        showToast('你已經按過讚囉！');
+                        return;
+                    }
+                    state.likedRecIds.push(rec.id);
+                    rec.likes = (rec.likes || 0) + 1;
+                    saveUserProfile();
+                    if (!rec.isStarter && cloudReady && db) {
+                        try {
+                            await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'recommendations_v6', rec.id), { likes: rec.likes });
+                        } catch (err) {
+                            console.warn('更新讚數失敗:', err);
+                        }
+                    } else if (!rec.isStarter) {
+                        localStorage.setItem(LOCAL_RECS_KEY, JSON.stringify(state.recommendations));
+                    }
+                    renderRecommendations();
+                });
+
+                const favBtn = document.createElement('button');
+                favBtn.type = 'button';
+                favBtn.className = `px-2.5 py-1 rounded-xl text-xs font-bold transition-all active:scale-95 flex items-center gap-1 ${
+                    isFav ? 'bg-rose-500 text-white' : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-rose-300'
+                }`;
+                favBtn.innerHTML = `<span>${isFav ? '❤️' : '🤍'}</span><span>${isFav ? '已愛吃' : '愛吃'}</span>`;
+                favBtn.addEventListener('click', () => {
+                    syncRecommendationsIntoExactPools();
+                    const obj = getPoolArray(exactPoolKey).find(x => (rec.exactId && x.id === rec.exactId) || x.name === rec.name);
+                    if (obj) toggleFavorite(exactPoolKey, obj);
+                });
+
+                leftBtns.appendChild(likeBtn);
+                leftBtns.appendChild(favBtn);
+
+                const jumpBtn = document.createElement('button');
+                jumpBtn.type = 'button';
+                jumpBtn.className = 'px-2.5 py-1 rounded-xl bg-brand-50 hover:bg-brand-100 dark:bg-brand-500/15 text-brand-700 dark:text-brand-300 text-[11px] font-bold transition-all active:scale-95';
+                jumpBtn.textContent = '前往精準轉盤 ▸';
+                jumpBtn.addEventListener('click', () => {
+                    state.mode = currentType;
+                    state.subMode[currentType] = 'exact';
+                    switchRightTab('myList');
+                    updateAll();
+                    showToast(`已切換到「${currentType === 'drink' ? '手搖精準店家' : '午餐精準店家'}」區！`);
+                });
+
+                footer.appendChild(leftBtns);
+                footer.appendChild(jumpBtn);
+                card.appendChild(footer);
+                recListContainer.appendChild(card);
+            });
+        }
+
+        // 渲染個人檔案彈窗內「我推薦過的精準店家」與統計數字
+        function renderProfileModalContent() {
+            statFavCount.textContent = state.favorites.length;
+            statMyRecCount.textContent = state.myRecommendations.length;
+            statDislikeCount.textContent = state.dislikes.length + state.customDislikes.length;
+
+            profileMyRecsList.innerHTML = '';
+            if (state.myRecommendations.length === 0) {
+                profileMyRecsList.innerHTML = '<p class="text-xs text-slate-400 text-center py-4 bg-slate-50 dark:bg-slate-800/50 rounded-2xl">你還沒推薦過店家喔！去右側「午餐/手搖推薦」分享口袋神店，這裡會自動幫你記下來～</p>';
+                return;
+            }
+
+            state.myRecommendations.forEach(item => {
+                const div = document.createElement('div');
+                div.className = 'p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70 text-xs space-y-1';
+                const plat = item.platform === 'uber' ? '🟢 Uber Eats' : item.platform === 'panda' ? '🐼 foodpanda' : '✨ 雙平台';
+                div.innerHTML = `
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="font-bold text-slate-800 dark:text-slate-100 truncate">${item.type === 'drink' ? '🧋' : '🍱'} ${escapeHtml(item.name)}</span>
+                        <span class="text-[10px] text-slate-400 shrink-0">${escapeHtml(item.dateStr || '')}</span>
+                    </div>
+                    <p class="text-[11px] text-slate-500 dark:text-slate-400">${plat} · 「${escapeHtml(item.note || '')}」</p>
+                `;
+                profileMyRecsList.appendChild(div);
+            });
+        }
+
+        function updateHeaderCounts() {
+            favModeCount.textContent = state.favorites.length;
+            profileFavMiniCount.textContent = `❤️${state.favorites.length}`;
+        }
+
+        /**
+         * ============================================================
+         * 7. Canvas 轉盤繪製與旋轉抽籤邏輯
+         * ============================================================
+         */
+        function resizeWheelCanvas() {
+            const rect = wheelWrapper.getBoundingClientRect();
+            const size = Math.max(240, Math.floor(rect.width));
+            const dpr = window.devicePixelRatio || 1;
+            wheelCanvas.width = size * dpr;
+            wheelCanvas.height = size * dpr;
+            wheelCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            drawWheel();
+        }
+
+        function drawWheel() {
+            const items = getFilteredItems();
+            activeCountBadge.textContent = `符合條件：${items.length} 項`;
+
+            const rect = wheelWrapper.getBoundingClientRect();
+            const size = Math.max(240, Math.floor(rect.width));
+            const center = size / 2;
+            const radius = center - 8;
+
+            wheelCtx.clearRect(0, 0, size, size);
+
+            if (items.length === 0) {
+                emptyWheelState.classList.remove('hidden');
+                if (state.mode === 'fav') {
+                    emptyWheelTitle.textContent = '「我愛吃的」目前還是空的';
+                    emptyWheelDesc.textContent = '到午餐或手搖清單點擊 ❤️，就能組成專屬最愛轉盤！';
+                } else {
+                    emptyWheelTitle.textContent = '目前沒有符合條件的選項';
+                    emptyWheelDesc.textContent = '試試切換外送平台、放寬篩選條件或恢復排除項目';
+                }
+                spinBtn.disabled = true;
+                return;
+            }
+
+            emptyWheelState.classList.add('hidden');
+            spinBtn.disabled = state.isSpinning;
+
+            const sliceAngle = (2 * Math.PI) / items.length;
+            const isDark = state.theme === 'dark';
+            const palette = WHEEL_PALETTES[state.mode] || WHEEL_PALETTES.lunch;
+            const accentColor = state.mode === 'drink' ? '#f59e0b' : state.mode === 'fav' ? '#f43f5e' : '#f95738';
+
+            let fontSize = 13.5;
+            if (items.length > 30) fontSize = 9;
+            else if (items.length > 22) fontSize = 10.5;
+            else if (items.length > 14) fontSize = 11.5;
+
+            wheelCtx.save();
+            wheelCtx.translate(center, center);
+            wheelCtx.rotate(state.currentRotation);
+
+            items.forEach((item, idx) => {
+                const start = idx * sliceAngle;
+                const end = start + sliceAngle;
+
+                wheelCtx.beginPath();
+                wheelCtx.moveTo(0, 0);
+                wheelCtx.arc(0, 0, radius, start, end);
+                wheelCtx.closePath();
+                wheelCtx.fillStyle = palette[idx % palette.length];
+                wheelCtx.fill();
+
+                wheelCtx.lineWidth = items.length > 24 ? 1 : 2;
+                wheelCtx.strokeStyle = isDark ? '#0f172a' : '#ffffff';
+                wheelCtx.stroke();
+
+                wheelCtx.save();
+                wheelCtx.rotate(start + sliceAngle / 2);
+                wheelCtx.textAlign = 'right';
+                wheelCtx.textBaseline = 'middle';
+                wheelCtx.fillStyle = '#ffffff';
+                wheelCtx.font = `700 ${fontSize}px "Noto Sans TC", sans-serif`;
+
+                const shortName = item.name.replace(/[（(][^）)]*[）)]/g, '').trim() || item.name;
+                const maxChars = items.length > 24 ? 7 : 9;
+                const label = shortName.length > maxChars ? shortName.slice(0, maxChars) + '…' : shortName;
+                wheelCtx.fillText(label, radius - 14, 0);
+                wheelCtx.restore();
+            });
+
+            // 中心圓
+            wheelCtx.beginPath();
+            wheelCtx.arc(0, 0, 26, 0, 2 * Math.PI);
+            wheelCtx.fillStyle = isDark ? '#0f172a' : '#ffffff';
+            wheelCtx.fill();
+            wheelCtx.lineWidth = 4;
+            wheelCtx.strokeStyle = accentColor;
+            wheelCtx.stroke();
+
+            wheelCtx.fillStyle = accentColor;
+            wheelCtx.font = '900 13px "Noto Sans TC", sans-serif';
+            wheelCtx.textAlign = 'center';
+            wheelCtx.textBaseline = 'middle';
+            wheelCtx.fillText(state.mode === 'drink' ? '🧋' : state.mode === 'fav' ? '❤️' : 'GO', 0, 1);
+
+            wheelCtx.restore();
+        }
+
+        function spinWheel() {
+            if (state.isSpinning) return;
+            const items = getFilteredItems();
+            if (items.length === 0) return;
+
+            state.isSpinning = true;
+            spinBtn.disabled = true;
+            wheelPointer.classList.add('pointer-active');
+
+            const startRotation = state.currentRotation;
+            const targetRotation = startRotation + (5 + Math.random() * 3) * 2 * Math.PI;
+            const duration = 3600;
+            const startTime = performance.now();
+
+            function easeOutCubic(t) { return 1 - Math.pow(1 - t, 3); }
+
+            function animate(now) {
+                const progress = Math.min((now - startTime) / duration, 1);
+                state.currentRotation = startRotation + (targetRotation - startRotation) * easeOutCubic(progress);
+                drawWheel();
+
+                if (progress < 1) {
+                    requestAnimationFrame(animate);
+                } else {
+                    state.isSpinning = false;
+                    wheelPointer.classList.remove('pointer-active');
+                    state.currentRotation %= (2 * Math.PI);
+                    spinBtn.disabled = false;
+
+                    const sliceAngle = (2 * Math.PI) / items.length;
+                    const pointerAngle = (-Math.PI / 2 - state.currentRotation + 4 * Math.PI) % (2 * Math.PI);
+                    const winner = items[Math.floor(pointerAngle / sliceAngle) % items.length];
+
+                    if (winner) {
+                        const poolKey = winner._pool || getCurrentPoolKey();
+                        recordWinner(winner, poolKey);
+                        openResultModal(winner, poolKey);
+                        launchConfetti();
+                    }
+                }
+            }
+            requestAnimationFrame(animate);
+        }
+
+        function recordWinner(item, poolKey) {
+            const now = new Date();
+            const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+            state.history.unshift({ name: item.name, pool: poolKey, time: timeStr });
+            state.history = state.history.slice(0, 16);
+            saveUserProfile();
+            renderHistory();
+        }
+
+        /**
+         * ============================================================
+         * 8. 結果彈窗與紙花特效
+         * ============================================================
+         */
+        function refreshModalFavButton() {
+            if (!state.currentWinner || !state.currentWinnerPool) return;
+            const fav = isFavorited(state.currentWinnerPool, state.currentWinner.id);
+            modalFavBtn.className = fav
+                ? 'mb-4 inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-rose-500 text-white text-xs font-bold shadow-sm transition-all active:scale-95'
+                : 'mb-4 inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-rose-50 hover:bg-rose-100 dark:bg-rose-500/15 text-rose-600 dark:text-rose-300 border border-rose-200 dark:border-rose-500/30 text-xs font-bold transition-all active:scale-95';
+            modalFavBtn.innerHTML = fav ? '<span>❤️</span><span>已在「我愛吃的」</span>' : '<span>🤍</span><span>加入「我愛吃的」</span>';
+        }
+
+        function openResultModal(item, poolKey) {
+            state.currentWinner = item;
+            state.currentWinnerPool = poolKey;
+
+            const isDrink = poolKey.startsWith('drink_');
+            const isExact = poolKey.endsWith('_exact');
+
+            modalEmojiBox.textContent = isDrink ? '🧋' : state.mode === 'fav' ? '❤️' : isExact ? '📍' : '🧭';
+            modalSubtitle.textContent = isExact
+                ? (isDrink ? '今日手搖精準店家就訂這家！' : '今日午餐精準店家就訂這家！')
+                : (isDrink ? '今日想喝的飲品方向是：' : '今日午餐大方向是：');
+            modalFoodName.textContent = item.name;
+
+            if (isExact && item.area) {
+                modalAreaText.textContent = `📍 ${item.area}`;
+                modalAreaText.classList.remove('hidden');
+            } else {
+                modalAreaText.classList.add('hidden');
+            }
+
+            modalFoodTags.innerHTML = '';
+            const tagsToShow = isDrink
+                ? [getPoolLabel(poolKey), item.budget]
+                : [getPoolLabel(poolKey), item.category, item.budget];
+            if (item.isRecommended) tagsToShow.push(`🌟 ${item.authorName || '同學'}推薦`);
+
+            tagsToShow.filter(Boolean).forEach(t => {
+                const span = document.createElement('span');
+                span.className = 'px-2.5 py-1 rounded-full bg-orange-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-[11px] font-bold';
+                span.textContent = t;
+                modalFoodTags.appendChild(span);
+            });
+
+            refreshModalFavButton();
+
+            if (isDrink && isExact) {
+                modalDrinkDetails.classList.remove('hidden');
+                modalHotDrinksList.innerHTML = (item.hotDrinks || ['招牌必點']).map(d =>
+                    `<span class="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 border border-amber-200 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200">${escapeHtml(d)}</span>`
+                ).join('');
+                if (item.newArrival) {
+                    modalNewArrivalBox.classList.remove('hidden');
+                    modalNewArrivalText.textContent = item.newArrival;
+                } else {
+                    modalNewArrivalBox.classList.add('hidden');
+                }
+            } else {
+                modalDrinkDetails.classList.add('hidden');
+            }
+
+            // 智慧外送平台按鈕：精準店家顯示直連連結，大方向顯示搜尋連結
+            const links = getPlatformLinks(item);
+            modalPlatformButtons.innerHTML = '';
+            if (isExact) {
+                const btns = [];
+                if (links.hasUber) {
+                    btns.push(`<a href="${escapeHtml(links.uberHref)}" target="_blank" rel="noopener noreferrer" class="py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm transition-all active:scale-95 flex items-center justify-center gap-1 shadow-sm"><span>🟢</span><span>Uber Eats${links.uberIsDirect ? ' 直連' : ''}</span></a>`);
+                }
+                if (links.hasPanda) {
+                    btns.push(`<a href="${escapeHtml(links.pandaHref)}" target="_blank" rel="noopener noreferrer" class="py-2.5 px-3 rounded-xl bg-pink-600 hover:bg-pink-700 text-white font-bold text-xs sm:text-sm transition-all active:scale-95 flex items-center justify-center gap-1 shadow-sm"><span>🐼</span><span>foodpanda${links.pandaIsDirect ? ' 直連' : ''}</span></a>`);
+                }
+                modalPlatformButtons.className = btns.length === 1 ? 'grid grid-cols-1 gap-2 mb-2.5' : 'grid grid-cols-2 gap-2 mb-2.5';
+                modalPlatformButtons.innerHTML = btns.join('');
+            } else {
+                modalPlatformButtons.className = 'grid grid-cols-2 gap-2 mb-2.5';
+                modalPlatformButtons.innerHTML = `
+                    <a href="${escapeHtml(links.uberHref)}" target="_blank" rel="noopener noreferrer" class="py-2.5 px-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-bold text-xs sm:text-sm transition-all active:scale-95 flex items-center justify-center gap-1 border border-emerald-200/70 dark:border-emerald-500/30"><span>🟢</span><span>搜 Uber Eats</span></a>
+                    <a href="${escapeHtml(links.pandaHref)}" target="_blank" rel="noopener noreferrer" class="py-2.5 px-3 rounded-xl bg-pink-50 hover:bg-pink-100 dark:bg-pink-500/15 text-pink-700 dark:text-pink-300 font-bold text-xs sm:text-sm transition-all active:scale-95 flex items-center justify-center gap-1 border border-pink-200/70 dark:border-pink-500/30"><span>🐼</span><span>搜 foodpanda</span></a>
+                `;
+            }
+
+            resultModal.classList.remove('hidden');
+            resultModal.classList.add('flex');
+            requestAnimationFrame(() => {
+                resultModalCard.classList.remove('scale-95', 'opacity-0');
+                resultModalCard.classList.add('scale-100', 'opacity-100');
+            });
+        }
+
+        function closeResultModal() {
+            resultModalCard.classList.add('scale-95', 'opacity-0');
+            resultModalCard.classList.remove('scale-100', 'opacity-100');
+            setTimeout(() => {
+                resultModal.classList.add('hidden');
+                resultModal.classList.remove('flex');
+            }, 180);
+        }
+
+        function launchConfetti() {
+            confettiCanvas.width = window.innerWidth;
+            confettiCanvas.height = window.innerHeight;
+            const particles = [];
+            const colors = ['#f95738', '#ff8c42', '#e9c46a', '#2a9d8f', '#4ea8de', '#f43f5e'];
+            for (let i = 0; i < 85; i++) {
+                particles.push({
+                    x: confettiCanvas.width / 2, y: confettiCanvas.height / 2,
+                    vx: (Math.random() - 0.5) * 14, vy: (Math.random() - 0.75) * 14,
+                    size: 5 + Math.random() * 6, color: colors[i % colors.length],
+                    rot: Math.random() * Math.PI * 2, vRot: (Math.random() - 0.5) * 0.25, life: 1
+                });
+            }
+            function step() {
+                confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+                let alive = false;
+                particles.forEach(p => {
+                    if (p.life <= 0) return;
+                    alive = true;
+                    p.x += p.vx; p.y += p.vy; p.vy += 0.35; p.rot += p.vRot; p.life -= 0.016;
+                    confettiCtx.save();
+                    confettiCtx.globalAlpha = Math.max(0, p.life);
+                    confettiCtx.translate(p.x, p.y);
+                    confettiCtx.rotate(p.rot);
+                    confettiCtx.fillStyle = p.color;
+                    confettiCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+                    confettiCtx.restore();
+                });
+                if (alive) requestAnimationFrame(step);
+                else confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+            }
+            requestAnimationFrame(step);
+        }
+
+        function openNewArrivalModal(preselectShopName = '') {
+            targetDrinkShopSelect.innerHTML = state.drinkExact
+                .map(d => `<option value="${escapeHtml(d.name)}">${escapeHtml(d.name)}</option>`).join('');
+            if (preselectShopName) {
+                newArrivalType.value = 'update_drink';
+                targetDrinkShopSelect.value = preselectShopName;
+            }
+            syncNewArrivalFields();
+            newArrivalModal.classList.remove('hidden');
+            newArrivalModal.classList.add('flex');
+        }
+
+        function syncNewArrivalFields() {
+            const isUpdate = newArrivalType.value === 'update_drink';
+            updateExistingDrinkFields.classList.toggle('hidden', !isUpdate);
+            createNewItemFields.classList.toggle('hidden', isUpdate);
+        }
+
+        function updateAll() {
+            refreshModeButtons();
+            renderFilters();
+            renderMyList();
+            renderHistory();
+            renderRecommendations();
+            updateHeaderCounts();
+            drawWheel();
+        }
+
+        /**
+         * ============================================================
+         * 9. 事件綁定 (Event Listeners)
+         * ============================================================
+         */
+        modeLunchBtn.addEventListener('click', () => { if (!state.isSpinning) { state.mode = 'lunch'; updateAll(); } });
+        modeDrinkBtn.addEventListener('click', () => { if (!state.isSpinning) { state.mode = 'drink'; updateAll(); } });
+        modeFavBtn.addEventListener('click', () => { if (!state.isSpinning) { state.mode = 'fav'; updateAll(); } });
+
+        subBroadBtn.addEventListener('click', () => {
+            if (state.isSpinning || state.mode === 'fav') return;
+            state.subMode[state.mode] = 'broad';
+            updateAll();
+        });
+        subExactBtn.addEventListener('click', () => {
+            if (state.isSpinning || state.mode === 'fav') return;
+            state.subMode[state.mode] = 'exact';
+            updateAll();
+        });
+
+        onlyRecommendedToggle.addEventListener('change', () => {
+            state.onlyRecommended = onlyRecommendedToggle.checked;
+            updateAll();
+        });
+
+        listSearchInput.addEventListener('input', () => {
+            state.searchKeyword = listSearchInput.value;
+            renderMyList();
+        });
+
+        tabMyList.addEventListener('click', () => switchRightTab('myList'));
+        tabRecLunch.addEventListener('click', () => switchRightTab('recLunch'));
+        tabRecDrink.addEventListener('click', () => switchRightTab('recDrink'));
+
+        themeToggle.addEventListener('click', () => {
+            applyTheme(state.theme === 'dark' ? 'light' : 'dark');
+            saveUserProfile();
+        });
+
+        spinBtn.addEventListener('click', spinWheel);
+
+        clearHistoryBtn.addEventListener('click', () => {
+            state.history = [];
+            saveUserProfile();
+            renderHistory();
+            showToast('已清除近期抽籤紀錄');
+        });
+
+        // 個人檔案彈窗
+        profileBtn.addEventListener('click', () => {
+            nicknameInput.value = state.nickname || '';
+            renderProfileModalContent();
+            profileModal.classList.remove('hidden');
+            profileModal.classList.add('flex');
+        });
+        closeProfileModalBtn.addEventListener('click', () => {
+            profileModal.classList.add('hidden');
+            profileModal.classList.remove('flex');
+        });
+        profileModal.addEventListener('click', (e) => {
+            if (e.target === profileModal) {
+                profileModal.classList.add('hidden');
+                profileModal.classList.remove('flex');
+            }
+        });
+        profileForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const next = nicknameInput.value.trim();
+            if (!next) return;
+            state.nickname = next;
+            profileNameBadge.textContent = next;
+            saveUserProfile();
+            profileModal.classList.add('hidden');
+            profileModal.classList.remove('flex');
+            showToast(`已更新點餐檔案：${next} 🎉`);
+        });
+        copyUserIdBtn.addEventListener('click', () => {
+            copyTextFallback(userIdDisplay.textContent || '', '已複製專屬識別 ID！');
+        });
+
+        // 自訂忌口關鍵字
+        customDislikeForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const kw = customDislikeInput.value.trim();
+            if (!kw) return;
+            if (state.customDislikes.includes(kw)) {
+                showToast(`「${kw}」已經在拒吃清單裡囉！`);
+                return;
+            }
+            state.customDislikes.push(kw);
+            customDislikeInput.value = '';
+            saveUserProfile();
+            updateAll();
+            showToast(`已加入拒吃關鍵字「${kw}」🚫`);
+        });
+
+        // 新增午餐（自動判斷大方向或精準店家）
+        addFoodForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const name = foodNameInput.value.trim();
+            if (!name) return;
+            const isExact = state.subMode.lunch === 'exact';
+            const checkedTags = Array.from(addFoodTags.querySelectorAll('input[type="checkbox"]:checked')).map(cb => cb.value);
+            const cravingVal = foodCravingInput.value;
+
+            if (isExact) {
+                const platforms = [];
+                if (foodHasUber.checked) platforms.push('uber');
+                if (foodHasPanda.checked) platforms.push('panda');
+                if (platforms.length === 0) {
+                    showToast('請至少勾選一個外送平台！');
+                    return;
+                }
+                state.lunchExact.unshift({
+                    id: 'le_custom_' + Date.now(),
+                    name,
+                    area: foodAreaInput.value.trim() || '自訂雄女外送店家',
+                    category: foodCategoryInput.value,
+                    budget: foodBudgetInput.value,
+                    tags: checkedTags,
+                    hunger: foodHungerInput.value,
+                    cravings: cravingVal ? [cravingVal] : [],
+                    platforms,
+                    uberUrl: safeUrl(foodUberUrlInput.value),
+                    pandaUrl: safeUrl(foodPandaUrlInput.value),
+                    recommendNote: '',
+                    isRecommended: false,
+                    excluded: false
+                });
+            } else {
+                state.lunchBroad.unshift({
+                    id: 'lb_custom_' + Date.now(),
+                    name,
+                    category: foodCategoryInput.value,
+                    budget: foodBudgetInput.value,
+                    tags: checkedTags,
+                    hunger: foodHungerInput.value,
+                    cravings: cravingVal ? [cravingVal] : [],
+                    excluded: false
+                });
+            }
+
+            addFoodForm.reset();
+            foodHasUber.checked = true;
+            foodHasPanda.checked = true;
+            saveUserProfile();
+            updateAll();
+            showToast(`已加入「${name}」到${isExact ? '午餐精準店家' : '午餐大方向'}！🍱`);
+        });
+
+        // 新增手搖（自動判斷大方向或精準店家）
+        addDrinkForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const name = drinkNameInput.value.trim();
+            if (!name) return;
+            const isExact = state.subMode.drink === 'exact';
+
+            if (isExact) {
+                const platforms = [];
+                if (drinkHasUber.checked) platforms.push('uber');
+                if (drinkHasPanda.checked) platforms.push('panda');
+                if (platforms.length === 0) {
+                    showToast('請至少勾選一個外送平台！');
+                    return;
+                }
+                const hotRaw = drinkHotInput.value.trim();
+                const hotDrinks = hotRaw ? hotRaw.split(/[、,，/]+/).map(s => s.trim()).filter(Boolean) : ['招牌飲品'];
+                state.drinkExact.unshift({
+                    id: 'de_custom_' + Date.now(),
+                    name,
+                    area: drinkAreaInput.value.trim() || '自訂手搖飲店',
+                    styles: [drinkStyleInput.value],
+                    budget: drinkBudgetInput.value,
+                    hotDrinks,
+                    newArrival: drinkNewInput.value.trim(),
+                    platforms,
+                    uberUrl: safeUrl(drinkUberUrlInput.value),
+                    pandaUrl: safeUrl(drinkPandaUrlInput.value),
+                    isRecommended: false,
+                    excluded: false
+                });
+            } else {
+                state.drinkBroad.unshift({
+                    id: 'db_custom_' + Date.now(),
+                    name,
+                    styles: [drinkStyleInput.value],
+                    budget: drinkBudgetInput.value,
+                    excluded: false
+                });
+            }
+
+            addDrinkForm.reset();
+            drinkHasUber.checked = true;
+            drinkHasPanda.checked = true;
+            saveUserProfile();
+            updateAll();
+            showToast(`已加入「${name}」到${isExact ? '手搖精準店家' : '手搖大方向'}！🧋`);
+        });
+
+        // 發布同學推薦（自動同步到「精準店家」區，並永久記憶在個人檔案中）
+        recommendForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const name = recNameInput.value.trim();
+            const note = recNoteInput.value.trim();
+            if (!name || !note) return;
+
+            const recType = state.activeRightTab === 'recDrink' ? 'drink' : 'lunch';
+            const platformVal = recPlatformInput.value;
+            const urlVal = safeUrl(recUrlInput.value);
+            const now = new Date();
+            const dateStr = `${now.getMonth() + 1}/${now.getDate()}`;
+
+            const newRec = {
+                type: recType,
+                name,
+                category: recCategoryInput.value,
+                budget: recBudgetInput.value,
+                platform: platformVal,
+                url: urlVal,
+                note,
+                authorName: state.nickname || '雄女同學',
+                authorId: currentUser ? currentUser.uid : 'local',
+                likes: 1,
+                createdAt: Date.now()
+            };
+
+            // 記憶在個人檔案「我推薦過的精準店家紀錄」
+            state.myRecommendations.unshift({
+                id: 'myrec_' + Date.now(),
+                type: recType,
+                name,
+                platform: platformVal,
+                url: urlVal,
+                note,
+                dateStr
+            });
+
+            if (cloudReady && db) {
+                try {
+                    await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'recommendations_v6'), newRec);
+                } catch (err) {
+                    console.warn('雲端發布推薦失敗，改存本機:', err);
+                    state.recommendations.unshift({ id: 'rec_' + Date.now(), ...newRec });
+                    localStorage.setItem(LOCAL_RECS_KEY, JSON.stringify(state.recommendations));
+                }
+            } else {
+                state.recommendations.unshift({ id: 'rec_' + Date.now(), ...newRec });
+                try {
+                    localStorage.setItem(LOCAL_RECS_KEY, JSON.stringify(state.recommendations));
+                } catch (err) {
+                    console.warn('儲存推薦失敗:', err);
+                }
+            }
+
+            syncRecommendationsIntoExactPools();
+            saveUserProfile();
+            recommendForm.reset();
+            updateAll();
+            showToast(`已將「${name}」同步至${recType === 'drink' ? '手搖' : '午餐'}精準店家，並記在你的個人檔案中！`);
+        });
+
+        // 新品彈窗
+        openNewArrivalBtn.addEventListener('click', () => openNewArrivalModal());
+        openNewArrivalQuickBtn.addEventListener('click', () => openNewArrivalModal());
+        newArrivalType.addEventListener('change', syncNewArrivalFields);
+        closeNewArrivalModalBtn.addEventListener('click', () => {
+            newArrivalModal.classList.add('hidden');
+            newArrivalModal.classList.remove('flex');
+        });
+        newArrivalModal.addEventListener('click', (e) => {
+            if (e.target === newArrivalModal) {
+                newArrivalModal.classList.add('hidden');
+                newArrivalModal.classList.remove('flex');
+            }
+        });
+        newArrivalForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const type = newArrivalType.value;
+            let payload = null;
+            if (type === 'update_drink') {
+                const shopName = targetDrinkShopSelect.value;
+                const newArrival = updatedDrinkItemInput.value.trim();
+                if (!shopName || !newArrival) { showToast('請填寫最新上市新品名稱！'); return; }
+                payload = { type, shopName, newArrival, createdAt: Date.now() };
+            } else {
+                const name = globalNewNameInput.value.trim();
+                if (!name) { showToast('請輸入精準店名！'); return; }
+                const extra = globalNewExtraInput.value.trim();
+                const hotDrinks = extra ? extra.split(/[、,，/]+/).map(s => s.trim()).filter(Boolean) : ['人氣招牌'];
+                payload = { type, name, hotDrinks, createdAt: Date.now() };
+            }
+
+            if (cloudReady && db) {
+                try {
+                    await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'liveMenuUpdates_v6'), payload);
+                } catch (err) {
+                    console.warn('發布雲端新品失敗:', err);
+                }
+            } else {
+                state.liveMenuUpdates.push({ id: 'upd_' + Date.now(), ...payload });
+                localStorage.setItem(LOCAL_LIVE_KEY, JSON.stringify(state.liveMenuUpdates));
+                applyLiveMenuUpdates();
+                saveUserProfile();
+                updateAll();
+            }
+
+            newArrivalForm.reset();
+            newArrivalModal.classList.add('hidden');
+            newArrivalModal.classList.remove('flex');
+            showToast('✨ 新品已同步更新到「精準店家」區！');
+        });
+
+        // 恢復預設彈窗
+        resetDefaultBtn.addEventListener('click', () => {
+            resetModal.classList.remove('hidden');
+            resetModal.classList.add('flex');
+        });
+        cancelResetBtn.addEventListener('click', () => {
+            resetModal.classList.add('hidden');
+            resetModal.classList.remove('flex');
+        });
+        confirmResetBtn.addEventListener('click', () => {
+            state.lunchBroad = cloneArr(DEFAULT_LUNCH_BROAD);
+            state.lunchExact = cloneArr(DEFAULT_LUNCH_EXACT);
+            state.drinkBroad = cloneArr(DEFAULT_DRINK_BROAD);
+            state.drinkExact = cloneArr(DEFAULT_DRINK_EXACT);
+            syncRecommendationsIntoExactPools();
+            applyLiveMenuUpdates();
+            saveUserProfile();
+            updateAll();
+            resetModal.classList.add('hidden');
+            resetModal.classList.remove('flex');
+            showToast('已恢復乾淨的 v6.0 預設大方向與雙平台精準店家名單！');
+        });
+        resetModal.addEventListener('click', (e) => {
+            if (e.target === resetModal) {
+                resetModal.classList.add('hidden');
+                resetModal.classList.remove('flex');
+            }
+        });
+
+        // 結果彈窗內的 ❤️ 收藏、複製班群揪團文案、再抽一次
+        modalFavBtn.addEventListener('click', () => {
+            if (!state.currentWinner || !state.currentWinnerPool) return;
+            const realObj = getPoolArray(state.currentWinnerPool).find(x => x.id === state.currentWinner.id) || state.currentWinner;
+            toggleFavorite(state.currentWinnerPool, realObj);
+            refreshModalFavButton();
+        });
+
+        copyInviteBtn.addEventListener('click', () => {
+            if (!state.currentWinner || !state.currentWinnerPool) return;
+            const item = state.currentWinner;
+            const isDrink = state.currentWinnerPool.startsWith('drink_');
+            const isExact = state.currentWinnerPool.endsWith('_exact');
+            const links = getPlatformLinks(item);
+            let linkLine = '';
+            if (isExact) {
+                if (links.hasUber && links.uberIsDirect) linkLine += `\n🟢 Uber Eats：${links.uberHref}`;
+                if (links.hasPanda && links.pandaIsDirect) linkLine += `\n🐼 foodpanda：${links.pandaHref}`;
+            }
+            const text = isDrink
+                ? `🧋【雄女下午茶揪團湊免運】轉盤抽到「${item.name}」！${isExact && item.hotDrinks ? `\n🔥 推薦：${item.hotDrinks.join('、')}` : ''}${linkLine}\n要跟團的請留言「品項＋甜度冰塊」喔～`
+                : `🛵【雄女午餐外送揪團】轉盤抽到「${item.name}」${item.budget ? `（${item.budget}）` : ''}！${linkLine}\n有沒有同學要一起訂湊免運？+1 留品項喔～`;
+            copyTextFallback(text, '已複製班群揪團文案！快貼到 LINE 群組 📲');
+        });
+
+        modalCloseBtn.addEventListener('click', closeResultModal);
+        modalSpinAgainBtn.addEventListener('click', () => {
+            closeResultModal();
+            setTimeout(spinWheel, 200);
+        });
+        resultModal.addEventListener('click', (e) => {
+            if (e.target === resultModal) closeResultModal();
+        });
+
+        window.addEventListener('resize', resizeWheelCanvas);
+
+        // 啟動應用程式
+        window.onload = async function () {
+            loadLocalState();
+            syncRecommendationsIntoExactPools();
+            applyLiveMenuUpdates();
+            applyTheme(state.theme);
+            profileNameBadge.textContent = state.nickname;
+            resizeWheelCanvas();
+            updateAll();
+            await initCloud();
+        };
+    </script>
+</body>
+</html>
